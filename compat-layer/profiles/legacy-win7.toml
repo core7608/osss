@@ -1,0 +1,10 @@
+# For software from the Windows 7 era: older reported version, no Vulkan
+# translation (avoids driver incompatibilities), strict isolation.
+id = "legacy-win7"
+name = "Legacy (Windows 7)"
+runtime = "wine-11.0"
+windows_version = "win7"
+dxvk = false
+vkd3d = false
+sandbox = "strict"
+notes = "For older software that misbehaves on modern Windows."

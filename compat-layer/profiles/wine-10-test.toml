@@ -1,0 +1,10 @@
+# Development/testing profile: points at the Debian-packaged Wine 10
+# runtime used to verify the shim in CI (the production image builds Wine
+# from source into runtimes/wine-11.0/ — see build/package/aura-wine).
+id = "wine-10-test"
+name = "Standard (Wine 10)"
+runtime = "wine-10.0"
+windows_version = "win11"
+dxvk = true
+vkd3d = true
+sandbox = "light"

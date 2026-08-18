@@ -1,0 +1,8 @@
+# Batch scripts run via wine cmd /c with output captured.
+id = "script"
+name = "Script"
+runtime = "wine-11.0"
+windows_version = "win10"
+dxvk = false
+vkd3d = false
+sandbox = "light"

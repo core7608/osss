@@ -1,0 +1,9 @@
+# Installer packages run without Vulkan translation and with the lightest
+# isolation they can tolerate (MSI engines spawn helper processes).
+id = "installer"
+name = "Installer"
+runtime = "wine-11.0"
+windows_version = "win10"
+dxvk = false
+vkd3d = false
+sandbox = "light"

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Aura OS — Windows file MIME types (handled by aura-exec). GPL-3.0-or-later. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+
+  <mime-type type="application/x-ms-dos-executable">
+    <comment>Windows application</comment>
+    <comment xml:lang="ar">تطبيق ويندوز</comment>
+    <sub-class-of type="application/x-executable"/>
+    <glob pattern="*.exe"/>
+    <magic priority="60">
+      <match type="string" value="MZ" offset="0"/>
+    </magic>
+  </mime-type>
+
+  <mime-type type="application/x-msi">
+    <comment>Windows installer package</comment>
+    <comment xml:lang="ar">حزمة تثبيت ويندوز</comment>
+    <glob pattern="*.msi"/>
+    <magic priority="50">
+      <match type="string" value="\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" offset="0"/>
+    </magic>
+  </mime-type>
+
+  <mime-type type="application/x-bat">
+    <comment>Windows batch script</comment>
+    <comment xml:lang="ar">سكربت ويندوز دفعي</comment>
+    <glob pattern="*.bat"/>
+    <magic priority="40">
+      <match type="string" value="@echo off" offset="0:32"/>
+    </magic>
+  </mime-type>
+
+</mime-info>

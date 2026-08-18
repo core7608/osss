@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Open with Aura
+Comment=Open Windows applications with the Aura compatibility layer
+NoDisplay=true
+TryExec=/usr/bin/aura-exec
+Exec=/usr/bin/aura-exec %f
+Terminal=false
+MimeType=application/x-ms-dos-executable;application/x-msi;application/x-bat;
