@@ -1,17 +1,13 @@
 # Aura OS packages (Buildroot external tree)
 
-Each Aura OS component is a Buildroot package so the whole system assembles
-from one configuration. Landing order follows the roadmap:
-
 | Package | Stage | Description |
 |---|---|---|
-| `aura-init` | 2 ✅ | Custom init (C, statically linked, PID 1): parallel service startup, silent boot, crash supervision, `.aura-crash` dumps — shipped |
-| `aura-shell` | 3 | The smithay Wayland compositor + shell clients (menu bar, Dock, Overview, search UI) |
-| `aura-exec` | 4 | Windows-file launcher shim (Rust): `.exe`/`.msi`/`.bat` → sandboxed Wine, no visible Wine UI |
-| `aura-wine` | 4 | Wine 11.x built from unmodified source into the hidden `/usr/lib/aura/.compat/` tree, plus DXVK/VKD3D |
-| `aura-system-apps` | 5 | Files, Settings, Activity, App Center, Software Update — one visual language |
-| `aura-fonts` | 3 | Inter + IBM Plex Mono (SIL OFL 1.1) |
-| `aura-icons` | 3 | Lucide (ISC) + original Aura artwork |
-
-Stage 1 intentionally ships none of these: its job is proving the base boots
-to a black screen.
+| `aura-init` | 2 ✅ | Custom init (C, statically linked, PID 1) — shipped |
+| `aura-wlroots` | 6 ✅ | wlroots 0.19 (MIT) built from source — the compositor library |
+| `aura-systemd-boot` | 6 ✅ | silent UEFI bootloader with the Aura splash (timeout 0) |
+| `aura-shell` | 3 ✅ | The wlroots Wayland compositor (C) — built & verified |
+| `aura-exec` | 4 ✅ | Windows-file launcher shim (Rust) — built & e2e-verified |
+| `aura-wine` | 4 ✅ | Wine 11.x built from unmodified source into the hidden tree |
+| `aura-dxvk` / `aura-vkd3d-proton` | 4 ✅ | D3D9-12 → Vulkan translators (mingw cross-builds) |
+| `aura-system-apps` | 5 ✅ | The full 13-app suite — built & unit-tested |
+| `aura-fonts` / `aura-icons` | 3 | Inter + IBM Plex (OFL); Lucide + original artwork |

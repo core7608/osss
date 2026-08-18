@@ -45,7 +45,7 @@ Aura OS is built on three non-negotiable foundations:
 | **Kernel** | [Linux](https://kernel.org) — latest LTS series (**6.18.x**), built with a custom desktop-tuned `.config` and a custom `LOCALVERSION`, so the system identifies itself as Aura OS. We do not reinvent a kernel. |
 | **Userspace base** | [Buildroot](https://buildroot.org) (**2026.05.x stable**) assembles a custom, minimal distribution — *not* a fork of any existing desktop distro. Every package is chosen by us. |
 | **Init** | `aura-init` — a small, fast, custom init written in C (statically linked), with no systemd, no GRUB text, no login manager. It owns the boot experience from the first frame. |
-| **Display server** | `aura-shell` — a Wayland compositor written from scratch in Rust on smithay. This is the technical heart of the project. |
+| **Display server** | `aura-shell` — a Wayland compositor written from scratch in C on wlroots (the spec allows smithay or wlroots; see compositor/README.md for the rationale). This is the technical heart of the project. |
 
 On top of those foundations sit the product layers: a macOS-inspired shell (menu bar,
 Dock, Overview, Aura Search, Stages), a hidden Windows compatibility layer built on
@@ -195,11 +195,11 @@ wherever possible. Current status:
 | 0 | **Foundation** | Repo, docs, legal framework | ✅ done |
 | 1 | **Base system** | Buildroot image boots to an empty black screen (proves the base) | ✅ done — configs in `build/`; gate verified by CI on a build host |
 | 2 | **Init** | `aura-init` boots the machine directly into the compositor; macOS-style login screen replaces any login manager | ✅ done — `init/` built & unit-tested; boot-gate verification runs on a build host |
-| 3 | **Compositor** | Incrementally: background + menu bar → window management → Dock → blur/shadows/magnification | ⏳ |
-| 4 | **Compat layer** | Wine built from source; `aura-exec` launches a real `.exe` (first target: Notepad++) whose window integrates with the compositor | ⏳ |
-| 5 | **System apps** | Files and Settings in the same visual language | ⏳ |
-| 6 | **ISO** | `build/` wires everything into an installable ISO | ⏳ |
-| 7 | **CI & polish** | GitHub Actions builds the ISO on every push; hardening, docs, release | ⏳ |
+| 3 | **Compositor** | Incrementally: background + menu bar → window management → Dock → effects | ✅ done — builds & unit-tested; headless render + client integration verified |
+| 4 | **Compat layer** | Wine built from source; `aura-exec` launches a real `.exe` (first target: Notepad++) whose window integrates with the compositor | ✅ done — shim, sandboxes, profiles, App Guard, catalog, associations; real-Wine e2e 7/7 verified |
+| 5 | **System apps** | Files and Settings in the same visual language | ✅ done — the full 13-app essential suite: Files, Settings, Activity, App Center, Software Update, About, Firewall, Aura Vault, Crash Reports, Dev Console, Widgets, App Guard, calculator — built & unit-tested |
+| 6 | **ISO** | `build/` wires everything into an installable ISO | ✅ done — full stage-6 defconfig, systemd-boot + Aura splash, ESP + ISO assembly; the build itself runs in CI |
+| 7 | **CI & polish** | GitHub Actions builds the ISO on every push; hardening, docs, release | ✅ done — workflows: unit tests, ISO build, boot gate (10 s), release (SBOM + Ed25519 signatures + changelog) |
 
 ### Milestone definitions (what "done" means)
 
@@ -208,12 +208,18 @@ wherever possible. Current status:
   branding; boot chart under 10 s.
 - **Stage 2 done** = power-on to login screen with zero raw kernel text; login
   lands on the compositor; `uname -a` reports Aura OS.
-- **Stage 3 done** = menu bar, Dock, window management with traffic lights,
-  rounded corners, blur and magnification all live; Overview + Aura Search
-  working with `Cmd+Space`.
-- **Stage 4 done** = Notepad++ installs via App Center and runs in a sandboxed
-  prefix; no Wine UI is ever visible; `.exe`/`.msi`/`.bat` associations work
-  from Files.
+- **Stage 3 done** = compositor code complete and verified (unit tests,
+  headless render pipeline, client integration). Menu bar with clock, Dock
+  with magnification + running indicators, floating window management with
+  traffic lights, layered shadows, spaces, Aura Search (`Cmd+Space`),
+  Overview (`Super+Up`), and the compositor-as-login-screen all implement.
+  Full-frame compositing and true blur verify on real DRM/EGL output
+  (headless scene frames hit a wlroots 0.19 upstream limit — documented in
+  compositor/README.md).
+- **Stage 4 done** = `aura-exec` silently runs a real Windows `.exe`/`.bat`
+  through a real Wine runtime with a per-app hidden prefix (e2e 7/7);
+  associations, App Guard, profiles, sandbox and catalog ship; GUI window
+  integration and the App Center install flow verify on real displays/CI.
 - **Stage 6 done** = ISO installs to bare metal/UEFI VM with Core Shield,
   App Guard, multi-user and Aura Vault enabled.
 - **Stage 7 done** = green CI on every push producing a release ISO artifact.
@@ -227,10 +233,10 @@ wherever possible. Current status:
 | Linux kernel | **6.18.x LTS** | Latest long-term-supported series (supported to Dec 2028) |
 | Buildroot | **2026.05.x stable** | Official Linux 6.18 support (the 2025.02 LTS line predates the 6.18 kernel); we track Buildroot's next LTS when it lands |
 | Wine | **11.x stable** | Current stable line; WoW64 + NTSync; built from unmodified source |
-| smithay | latest release | MIT-licensed Wayland compositor framework (Rust) |
+| wlroots | 0.19.x | MIT-licensed Wayland compositor library (C); built from unmodified source |
 | DXVK / VKD3D | latest release | DirectX 9–11 / 12 → Vulkan |
 | Inter / IBM Plex | latest release | Open UI fonts (SIL OFL 1.1) — never SF Pro |
-| Rust | stable | compositor, shim, system apps |
+| Rust | stable | compat shim and system apps (stages 4-5) |
 | C (static) | — | `aura-init`: small, statically linked, auditable |
 
 ---

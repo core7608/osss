@@ -28,7 +28,7 @@ license manifest (`make legal-info`). Summary of the major components:
 | Buildroot (2026.05.x stable) | GPL-2.0-or-later | Build tool; each built package's license is recorded in the per-image legal-info manifest. |
 | Aura OS project code (`init/`, `compositor/`, `compat-layer/`, `system-apps/`, `build/`) | **GPL-3.0-or-later** | See `LICENSE` at the repository root. |
 | Wine (11.x stable) | **LGPL-2.1-or-later** | Built from unmodified upstream source. `aura-exec` (GPL-3.0-or-later) does **not** link against Wine; it *executes* the Wine loader as a separate process and communicates via documented interfaces. Because the shim and Wine are separate programs exchanging data only at arm's length, Wine's LGPL does not extend to the shim, and the shim's GPL does not extend to Wine. Wine's source tarball URL and build recipe are published with every release. |
-| smithay, smithay-client-toolkit, wlroots-adjacent crates | MIT | Permissive; attribution preserved in the SBOM. |
+| wlroots 0.19 (compositor library) | MIT | Built from unmodified source; attribution preserved in the SBOM. |
 | Inter, IBM Plex fonts | SIL Open Font License 1.1 | Bundled unmodified; OFL terms permit embedding and distribution. **Apple's SF Pro is never bundled.** |
 | Lucide icons (ISC), Phosphor icons (MIT), Aura original icon artwork | ISC / MIT / GPL-3.0-or-later (ours) | No Apple icon artwork is included, traced, or derived from. |
 | DXVK | zlib | Built from source; D3D9–11 → Vulkan translation. |

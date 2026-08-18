@@ -30,8 +30,12 @@ compositor (once it exists). Stages 3+ extend this tree per the roadmap in
 - `aura-init` (stage 2) is built against the same sysroot and **statically
   linked** (glibc-static; a musl-static variant is possible with a future
   toolchain profile) — no dynamic loader is needed in early boot.
-- Rust components (`aura-shell`, `aura-exec`, system apps) are built by
-  Buildroot's rust package against the same sysroot (Stage 3+).
+- The compositor (`aura-shell`, Stage 3) is C against **wlroots 0.19** —
+  built from unmodified source (gitlab.freedesktop.org) or the distro
+  package; see `compositor/README.md` for the environment specifics
+  (PKG_CONFIG_PATH for `wlroots-0.19.pc`, the generated protocol headers).
+- Rust components (`aura-exec`, system apps) are built by Buildroot's rust
+  package against the same sysroot (Stages 4-5).
 
 ## 3. Repository layout of `build/` (Buildroot external tree)
 
@@ -79,6 +83,102 @@ No bootloader yet: Stage 1 boots the kernel directly in QEMU. The UEFI image
 with systemd-boot and the custom Aura splash arrives with the compositor
 (Stages 3/6), along with `sources.tar.xz` and `legal-info/` for the GPL
 compliance package (see [LEGAL.md](LEGAL.md) §3).
+
+## 4b. Compositor build & test (stage 3)
+
+```sh
+cd compositor
+make            # aura-shell (needs wlroots-0.19.pc / wlroots.pc + xkbcommon)
+make test       # wm + draw/effects unit tests
+make bin/test-render && ./bin/test-render    # headless render pipeline
+make bin/aura-test-client                    # integration client
+WLR_BACKENDS=headless WLR_RENDERER=pixman ./bin/aura-shell   # smoke run
+```
+
+The stage-3 verification matrix (unit tests, pixel readback, client
+connect→map→disconnect cycles, and the documented wlroots 0.19 headless
+frame limitation) lives in `compositor/README.md`.
+
+## 4c. Compat layer build & test (stage 4)
+
+```sh
+cd compat-layer
+cargo test            # 11 unit tests (kinds, profiles, quarantine, plans)
+cargo build --release
+sh tests/e2e.sh       # real-Wine end-to-end: Windows exe+bat through the
+                      # shim, App Guard, ELF refusal — 7/7 checks
+```
+
+The e2e suite needs `x86_64-w64-mingw32-gcc` and any recent Wine on PATH
+(or `AURA_WINE_BIN`); it builds a temporary hidden compat tree and drives
+the production lookup paths. Environment notes (Wine server-directory and
+TMPDIR handling) live in `compat-layer/README.md`.
+
+## 4b. Compositor build & test (stage 3)
+
+```sh
+cd compositor
+make            # aura-shell (needs wlroots-0.19.pc / wlroots.pc + xkbcommon)
+make test       # wm + draw/effects unit tests
+make bin/test-render && ./bin/test-render    # headless render pipeline
+make bin/aura-test-client                    # integration client
+WLR_BACKENDS=headless WLR_RENDERER=pixman ./bin/aura-shell   # smoke run
+```
+
+The stage-3 verification matrix (unit tests, pixel readback, client
+connect→map→disconnect cycles, and the documented wlroots 0.19 headless
+frame limitation) lives in `compositor/README.md`.
+
+## 4c. Compat layer build & test (stage 4)
+
+```sh
+cd compat-layer
+cargo test            # 11 unit tests (kinds, profiles, quarantine, plans)
+cargo build --release
+sh tests/e2e.sh       # real-Wine end-to-end: Windows exe+bat through the
+                      # shim, App Guard, ELF refusal — 7/7 checks
+```
+
+The e2e suite needs `x86_64-w64-mingw32-gcc` and any recent Wine on PATH
+(or `AURA_WINE_BIN`); it builds a temporary hidden compat tree and drives
+the production lookup paths. Environment notes (Wine server-directory and
+TMPDIR handling) live in `compat-layer/README.md`.
+
+## 4d. System apps build & test (stage 5)
+
+```sh
+cd system-apps
+make            # 13 apps + demo composite (no external deps)
+make test       # per-app unit tests (logic + pixel checks)
+make demo       # docs/system-apps-demo.png (needs ImageMagick for PNG)
+```
+
+The suite links the compositor's rasterizer + tokens through aura-ui;
+the demo composite is pixel-verified. Buildroot packaging lives in
+`build/package/aura-system-apps`.
+
+## 4e. ISO assembly and CI (stages 6-7)
+
+The stage-6 defconfig (`build/configs/auraos_defconfig`) assembles the
+full image: aura-init + aura-shell + the compat layer + the 13-app
+suite, booted by systemd-boot with the Aura splash (built from
+unmodified source; ESP assembled by `post-image.sh` via genimage).
+The live ISO uses grub2 only as the container bootloader with the
+custom silent Aura theme — never the default look.
+
+```sh
+cd build
+make buildroot-download && make auraos_defconfig && make
+# artifacts: build/output/images/{auraos.img, rootfs.iso9660, SHA256SUMS}
+```
+
+CI (`.github/workflows/ci.yml`): unit tests for every component on each
+push, the full ISO build on main, a **boot gate** that fails the image
+if the boot target is not reached within the budget (10 s on KVM, 15 s
+on TCG), and on tags: SBOM generation, Ed25519 artifact signing +
+verification, changelog, and the GitHub release. Tools live in
+`build/support/scripts/` (sbom.sh, sign-release.sh, verify-release.sh,
+changelog.sh, boot-gate.sh).
 
 ## 5. Testing — the stage gates
 

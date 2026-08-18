@@ -124,19 +124,29 @@ so perceived startup is never blocked by it.
 
 ## 4. aura-shell — the Wayland compositor
 
-Written from scratch in **Rust on smithay**. This is the most important component;
-it is also the login screen, the lock screen, and the host of all shell chrome.
+Written from scratch in **C on wlroots 0.19** (the spec allows smithay or
+wlroots; the pinned build environment's registry serves smithay only up to
+v0.7/2019, so the project uses the explicitly allowed second option — see
+compositor/README.md). This is the most important component; it is also the
+login screen, the lock screen, and the host of all shell chrome. Implemented
+in `compositor/` and verified (unit tests, headless render-pipeline pixel
+checks, 3-cycle client integration) in the build environment.
 
 ### 4.1 Process/thread model
 
-- **Compositor core thread:** input, layout, damage tracking, frame scheduling.
-- **Render backend:** smithay's `gles` renderer with a Vulkan backend planned
-  (`VK_KHR_display`); 60/120 Hz via `presentation-time`.
-- **Shell plugins** (menu bar, Dock, Overview, search UI, widgets) run as
-  out-of-process clients over our private `aura-shell-v1` Wayland protocol
-  (layer-shell-based, with a custom "global menu" and "dock" extension). This
-  keeps the compositor core small and crash-proof: a crashed menu bar restarts
-  without tearing down the session.
+- **Single-threaded server core:** wlroots backend (DRM/Wayland/X11, headless
+  for CI), renderer (gles2, pixman fallback), allocator (gbm/dmabuf, shm
+  fallback), and the wlr_scene scene graph. Frame flow: output frame →
+  `wlr_scene_output_commit` with damage tracking; headless testing uses a
+  manual swapchain-free path plus the dedicated render-pipeline harness
+  (`compositor/tests/render_test.c`).
+- **Compositor-drawn chrome:** the menu bar, Dock, window title bars, search
+  overlay and login screen are drawn by the compositor itself into CPU pixel
+  buffers (`shell/buffer.c` — a `struct wlr_buffer` exposing data-pointer
+  access, imported natively by both renderers) and composited as scene nodes.
+  Out-of-process shell plugins over a private `aura-shell-v1` protocol remain
+  the plan for widgets and heavy panels (ARCHITECTURE §4.2), keeping the core
+  crash-proof.
 
 ### 4.2 Protocols implemented
 
@@ -154,9 +164,10 @@ it is also the login screen, the lock screen, and the host of all shell chrome.
 
 ### 4.3 Window management
 
-- **Model:** floating (macOS-style), never tiling. Policies: focus follows
-  click/app-activation only, minimization to Dock (with genie-ish scale/translate
-  animation), zoom = maximize-with-margins, fullscreen, window snapping assist.
+- **Model:** floating (macOS-style), never tiling (implemented in
+  `window-manager/wm.c`, pure C, unit tested). Policies: focus follows
+  click/app-activation only (MRU stack), minimization to Dock, zoom =
+  maximize-with-margins, fullscreen, window snapping assist.
 - **Spaces:** per-monitor virtual desktops, `Ctrl+←/→` navigation, animated
   slide. Overview shows all spaces as a grid of window thumbnails (live via
   `screencopy`, idle-refreshed).
@@ -165,8 +176,9 @@ it is also the login screen, the lock screen, and the host of all shell chrome.
   animates the grouped set in/out. Implemented entirely in the WM as window
   grouping — no client cooperation required.
 - **Traffic lights:** server-side decoration buttons (close/minimize/zoom) drawn
-  by the compositor at the left of every title bar, including XWayland windows
-  (§5.3). Hover highlights green "zoom" with a fullscreen/Stage tooltip.
+  by the compositor at the left of every title bar (xdg-decoration forced to
+  server mode; hit testing in `wm_traffic_light_at`). XWayland windows join
+  this path in stage 4 (§5.3). Hover shows the ×/−/+ glyphs.
 - **Aura Search:** `Cmd+Space` opens a centered overlay. A system-wide search
   daemon (in-process, sqlite + live index) covers files, settings actions,
   installed Windows apps, and math/unit expressions. Launched apps get focus via
@@ -174,12 +186,14 @@ it is also the login screen, the lock screen, and the host of all shell chrome.
 
 ### 4.4 Rendering pipeline (visual parity)
 
-1. **Damage tracking** per surface → 2. **scene graph** of layer surfaces →
-3. **offscreen blur** where the surface sits above "frosted" regions (menu bar,
-Dock, Search): dual-Kawase blur at ½ and ¼ resolution, radius ~24 px →
-4. **rounded-corner mask** (12 px, continuous-radius superellipse approximated in
-shader) + **soft shadow** (two-pass: blurred shadow layer, then surface) →
-5. composite to **HDR-ready linear pipeline**, color-managed via a neutral LUT.
+Implemented: **damage-tracked scene compositing** → compositor-drawn chrome
+with **anti-aliased rounded corners** (signed-distance coverage in the
+software rasterizer, 12 px window/tile radii) → **layered soft shadows**
+(three concentric rounded rects under every window) → translucent
+"frosted v1" bar/Dock backgrounds (alpha + tint). **True dual-Kawase blur**
+(½/¼-resolution passes, ~24 px) and **rounded-corner masking of client
+surfaces** are the next two rendering increments — both pinned in
+compositor/README.md (custom scene pass; corner-cutout/fx-node technique).
 
 XWayland windows are X11 surfaces: the compositor draws them into an offscreen
 buffer, applies the same corner mask + shadow (server-side decoration), and
@@ -212,6 +226,13 @@ instances alive on background VTs with per-session input isolation.
 ---
 
 ## 5. Windows compatibility layer
+
+Implemented in `compat-layer/` (the `aura-exec` shim, Rust) and
+`build/package/aura-wine` + `aura-dxvk` + `aura-vkd3d-proton`. Verified in
+the build environment against a real Wine runtime: a mingw-cross-compiled
+Windows `.exe` and `.bat` run through the shim with silent per-app prefix
+creation, intact output, exact exit-code propagation, App Guard refusal and
+approval, and ELF refusal (7/7 e2e checks; see compat-layer/README.md).
 
 ### 5.1 Layout under the hidden path `/usr/lib/aura/.compat/`
 
@@ -315,8 +336,13 @@ Applications folder. No user-visible Wine concepts, ever.
 
 ## 6. System apps
 
-All in Rust on the shared `aura-ui` toolkit (smithay-client-toolkit + token
-system). One design language, enforced by CI linting against hardcoded colors.
+Implemented in `system-apps/` (C on the shared `aura-ui` toolkit — the same
+rasterizer and token system the compositor uses, so one design language is
+enforced by construction, not linting). The full essential suite ships and
+is unit-tested: Files, Settings (15 sections), Activity, App Center,
+Software Update, About This Aura, Firewall, Aura Vault, Crash Reports,
+Dev Console (hidden), Widgets, App Guard, and the Spotlight calculator.
+Details and the verification matrix live in `system-apps/README.md`.
 
 ### 6.1 Files (the file manager)
 
@@ -489,7 +515,8 @@ design.
 
 ## 13. CI & delivery
 
-GitHub Actions (`.github/workflows/`): on every push and PR —
+Implemented in `.github/workflows/ci.yml` (see also BUILD.md §4e): on
+every push and PR —
 
 1. build the full Buildroot image (cached toolchain, sccache for Rust),
 2. run `aura-bootchart` in QEMU and assert the boot budget,
