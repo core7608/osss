@@ -15,10 +15,10 @@ CPPFLAGS = -Iaura-ui -I../compositor/shell \
            -I../compositor/theming
 
 OBJ = bin/obj
-OBJS = $(OBJ)/draw.o $(OBJ)/effects.o $(OBJ)/ui.o
+OBJS = $(OBJ)/draw.o $(OBJ)/effects.o $(OBJ)/ui.o $(OBJ)/l10n.o
 
 APPS = calc files settings activity appcenter update about firewall \
-       vault crash devconsole widgets guard
+       vault crash devconsole widgets guard assistant
 
 .PHONY: all test check clean demo
 
@@ -34,6 +34,9 @@ $(OBJ)/effects.o: ../compositor/shell/effects.c | $(OBJ)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(CWARN) -c $< -o $@
 
 $(OBJ)/ui.o: aura-ui/ui.c | $(OBJ)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(CWARN) -c $< -o $@
+
+$(OBJ)/l10n.o: aura-ui/l10n.c | $(OBJ)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(CWARN) -c $< -o $@
 
 # --- app binaries (main + core + shared objects) ------------------------
@@ -59,13 +62,22 @@ bin/test-devconsole: devconsole/tests/test_devconsole.c devconsole/devconsole.c 
 	$$(CC) $$(CPPFLAGS) $$(CFLAGS) $$(CWARN) $$^ -o $$@ -lm
 endef
 
-$(foreach a,$(filter-out devconsole,$(APPS)),$(eval $(call APP_RULE,$(a))))
-$(foreach a,$(filter-out devconsole,$(APPS)),$(eval $(call TEST_RULE,$(a))))
+$(foreach a,$(filter-out devconsole assistant,$(APPS)),$(eval $(call APP_RULE,$(a))))
+$(foreach a,$(filter-out devconsole assistant,$(APPS)),$(eval $(call TEST_RULE,$(a))))
 $(eval $(call DEVCON_RULE))
 $(eval $(call DEVCON_TEST_RULE))
 
-test: $(APPS:%=bin/test-%)
-	@for t in $(APPS:%=bin/test-%); do ./$$t || exit 1; done
+bin/test-l10n: aura-ui/tests/test_l10n.c $(OBJS) | bin
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(CWARN) $^ -o $@ -lm
+
+# assistant additionally links the calculator evaluator + l10n
+bin/aura-assistant: assistant/main.c assistant/assistant.c calc/calc.c $(OBJS) | bin
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(CWARN) $^ -o $@ -lm
+bin/test-assistant: assistant/tests/test_assistant.c assistant/assistant.c calc/calc.c $(OBJS) | bin
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(CWARN) $^ -o $@ -lm
+
+test: $(APPS:%=bin/test-%) bin/test-l10n
+	@for t in $(APPS:%=bin/test-%) bin/test-l10n; do ./$$t || exit 1; done
 	@echo "system-apps: all unit tests passed"
 
 check: test all
