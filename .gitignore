@@ -1,0 +1,55 @@
+# ---------------------------------------------------------------------------
+# Aura OS — global ignore rules
+# ---------------------------------------------------------------------------
+
+# Rust (Cargo.lock IS tracked: this is a binary/OS project, reproducible builds)
+**/target/
+.cargo/
+
+# C / C++
+*.o
+*.a
+*.so
+*.so.*
+*.out
+init/*.elf
+
+# Buildroot / build output (never commit built artifacts)
+build/output/
+build/buildroot/
+build/downloads/
+build/host/
+output/
+*.iso
+*.img
+*.qcow2
+*.squashfs
+
+# Kernel build junk
+*.ko
+*.mod
+*.mod.c
+Module.symvers
+modules.order
+vmlinux*
+System.map*
+
+# Editors / tooling
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS / filesystem junk
+.DS_Store
+Thumbs.db
+
+# Local secrets and machine-specific config
+.env
+.env.local
+*.local.toml
+
+# Crash dumps and coredumps
+core
+*.aura-crash
