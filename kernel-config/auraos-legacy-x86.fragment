@@ -1,0 +1,53 @@
+# Aura OS — kernel fragment: legacy x86-64 (old hardware).
+#
+# Baseline x86-64-v1 (SSE2 only, no AVX) + the wide driver set —
+# the "old devices" image. Everything stays as modules where possible
+# so low-memory machines load only what they need.
+
+CONFIG_LOCALVERSION="-auraos"
+CONFIG_DEFAULT_HOSTNAME="auraos"
+
+# old-hardware console + display plumbing
+CONFIG_FRAMEBUFFER_CONSOLE=y
+CONFIG_FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER=y
+CONFIG_VT=y
+CONFIG_VT_CONSOLE=y
+CONFIG_SERIAL_8250=y
+CONFIG_SERIAL_8250_CONSOLE=y
+CONFIG_FB=y
+CONFIG_FB_EFI=y
+CONFIG_FB_VESA=y
+CONFIG_SYSFB_SIMPLEFB=y
+CONFIG_DRM_SIMPLEDRM=y
+
+# legacy buses/devices that old machines actually have
+CONFIG_ATA=y
+CONFIG_ATA_PIIX=y
+CONFIG_SATA_SIL=m
+CONFIG_PATA_VIA=m
+CONFIG_PATA_AMD=m
+CONFIG_IDE=n
+CONFIG_BLK_DEV_SR=m
+CONFIG_SCSI=y
+CONFIG_SCSI_VIRTIO=m
+
+# filesystems (old machines: ext3 compat, fat, ntfs read)
+CONFIG_EXT4_FS=y
+CONFIG_EXT3_FS=y
+CONFIG_BTRFS_FS=y
+CONFIG_SQUASHFS=y
+CONFIG_SQUASHFS_XZ=y
+CONFIG_OVERLAY_FS=y
+
+# virtio for QEMU boot-gate on the legacy image too
+CONFIG_VIRTIO=y
+CONFIG_VIRTIO_PCI=y
+CONFIG_VIRTIO_BLK=y
+CONFIG_VIRTIO_NET=y
+CONFIG_VIRTIO_CONSOLE=y
+
+CONFIG_ZRAM=y
+CONFIG_ZSMALLOC=y
+CONFIG_SECURITY_DMESG_RESTRICT=y
+CONFIG_EFI=y
+CONFIG_EFI_STUB=y
