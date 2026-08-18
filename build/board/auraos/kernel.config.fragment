@@ -1,1 +1,73 @@
-../../../kernel-config/auraos-x86_64.fragment
+# Aura OS — Linux kernel configuration fragment (x86_64, stage 1)
+#
+# Merged on top of the architecture default config (x86_64_defconfig) by
+# Buildroot via BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES. This is the canonical
+# copy; build/board/auraos/kernel.config.fragment is a symlink to it so the
+# build tree always consumes the same file this directory curates.
+#
+# Kernel line: Linux 6.18.x LTS (pinned in configs/auraos_defconfig).
+
+# ---------------------------------------------------------------------------
+# Identity — the kernel must never present itself as generic Linux
+# ---------------------------------------------------------------------------
+CONFIG_LOCALVERSION="-auraos"
+CONFIG_DEFAULT_HOSTNAME="auraos"
+
+# ---------------------------------------------------------------------------
+# Console discipline (stage-1 gate: the display shows nothing but black)
+# ---------------------------------------------------------------------------
+# Kernel messages go to the serial console via the boot cmdline
+# (console=ttyS0 quiet); the framebuffer console defers takeover so the
+# display stays black from first frame.
+CONFIG_FRAMEBUFFER_CONSOLE=y
+CONFIG_FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER=y
+CONFIG_VT=y
+CONFIG_VT_CONSOLE=y
+CONFIG_SERIAL_8250=y
+CONFIG_SERIAL_8250_CONSOLE=y
+
+# ---------------------------------------------------------------------------
+# Display plumbing (QEMU std VGA/EFI framebuffer for stage 1; real GPU
+# drivers land with the compositor in stage 3)
+# ---------------------------------------------------------------------------
+CONFIG_FB=y
+CONFIG_SYSFB_SIMPLEFB=y
+CONFIG_DRM_SIMPLEDRM=y
+CONFIG_FB_EFI=y
+CONFIG_FB_VESA=y
+
+# ---------------------------------------------------------------------------
+# Filesystems (stage 1 root is ext4; squashfs+overlay are for Core Shield,
+# btrfs for Aura Vault in later stages)
+# ---------------------------------------------------------------------------
+CONFIG_EXT4_FS=y
+CONFIG_SQUASHFS=y
+CONFIG_SQUASHFS_XZ=y
+CONFIG_OVERLAY_FS=y
+CONFIG_BTRFS_FS=y
+
+# ---------------------------------------------------------------------------
+# Virtio (QEMU smoke tests) — built in, no modules to load at boot
+# ---------------------------------------------------------------------------
+CONFIG_VIRTIO=y
+CONFIG_VIRTIO_PCI=y
+CONFIG_VIRTIO_BLK=y
+CONFIG_VIRTIO_NET=y
+CONFIG_VIRTIO_CONSOLE=y
+
+# ---------------------------------------------------------------------------
+# Memory pressure (zram swap: stage-12 feature, enabled from the start)
+# ---------------------------------------------------------------------------
+CONFIG_ZRAM=y
+CONFIG_ZSMALLOC=y
+
+# ---------------------------------------------------------------------------
+# Security baseline
+# ---------------------------------------------------------------------------
+CONFIG_SECURITY_DMESG_RESTRICT=y
+
+# ---------------------------------------------------------------------------
+# UEFI stub — required for the systemd-boot path (stages 3/6)
+# ---------------------------------------------------------------------------
+CONFIG_EFI=y
+CONFIG_EFI_STUB=y
