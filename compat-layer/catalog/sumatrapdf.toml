@@ -1,0 +1,7 @@
+id = "sumatrapdf"
+name = "SumatraPDF"
+summary = "Fast and light PDF reader"
+category = "Productivity"
+license = "GPL-3.0-or-later"
+website = "https://www.sumatrapdfreader.org/"
+installer = { url = "https://www.sumatrapdfreader.org/dl/rel/3.5.2/SumatraPDF-3.5.2-64-install.exe", type = "exe", size = 8246744, sha256 = "" }

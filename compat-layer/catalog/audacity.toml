@@ -1,0 +1,7 @@
+id = "audacity"
+name = "Audacity"
+summary = "Audio recording and editing"
+category = "Video & Music"
+license = "GPL-2.0-or-later"
+website = "https://www.audacityteam.org/"
+installer = { url = "https://github.com/audacity/audacity/releases/download/Audacity-3.7.3/audacity-win-3.7.3-64bit.exe", type = "exe", size = 16959640, sha256 = "" }

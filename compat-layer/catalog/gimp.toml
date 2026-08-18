@@ -1,0 +1,7 @@
+id = "gimp"
+name = "GIMP"
+summary = "Image editor and photo retouching"
+category = "Design"
+license = "GPL-3.0-or-later"
+website = "https://www.gimp.org/"
+installer = { url = "https://download.gimp.org/gimp/v2.10/windows/gimp-2.10.38-setup.exe", type = "exe", size = 344465496, sha256 = "" }

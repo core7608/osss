@@ -1,0 +1,7 @@
+id = "putty"
+name = "PuTTY"
+summary = "SSH and telnet client"
+category = "Developer Tools"
+license = "MIT"
+website = "https://www.chiark.greenend.org.uk/~sgtatham/putty/"
+installer = { url = "https://the.earth.li/~sgtatham/putty/latest/w64/putty.exe", type = "exe", size = 1706136, sha256 = "" }

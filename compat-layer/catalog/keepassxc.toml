@@ -1,0 +1,7 @@
+id = "keepassxc"
+name = "KeePassXC"
+summary = "Community password manager"
+category = "Utilities"
+license = "GPL-3.0-or-later"
+website = "https://keepassxc.org/"
+installer = { url = "https://github.com/keepassxreboot/keepassxc/releases/download/2.7.9/KeePassXC-2.7.9-Win64.msi", type = "msi", size = 34394112, sha256 = "" }

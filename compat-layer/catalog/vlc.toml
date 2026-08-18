@@ -1,0 +1,7 @@
+id = "vlc"
+name = "VLC Media Player"
+summary = "Plays every media format"
+category = "Video & Music"
+license = "GPL-2.0-or-later"
+website = "https://www.videolan.org/vlc/"
+installer = { url = "https://download.videolan.org/pub/videolan/vlc/3.0.21/win64/vlc-3.0.21-win64.exe", type = "exe", size = 44943296, sha256 = "" }

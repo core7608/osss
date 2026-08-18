@@ -1,0 +1,7 @@
+id = "notepadpp"
+name = "Notepad++"
+summary = "Free source code editor"
+category = "Developer Tools"
+license = "GPL-3.0-or-later"
+website = "https://notepad-plus-plus.org/"
+installer = { url = "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.8.9/npp.8.8.9.Installer.x64.exe", type = "exe", size = 6866536, sha256 = "" }

@@ -1,0 +1,7 @@
+id = "7zip"
+name = "7-Zip"
+summary = "File archiver with high compression"
+category = "Utilities"
+license = "LGPL-2.1-or-later (with unRAR restriction)"
+website = "https://www.7-zip.org/"
+installer = { url = "https://www.7-zip.org/a/7z2501-x64.exe", type = "exe", size = 1643509, sha256 = "" }

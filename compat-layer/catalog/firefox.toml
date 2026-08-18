@@ -1,0 +1,7 @@
+id = "firefox"
+name = "Firefox"
+summary = "Privacy-respecting web browser"
+category = "Web"
+license = "MPL-2.0"
+website = "https://www.mozilla.org/firefox/"
+installer = { url = "https://download.mozilla.org/?product=firefox-latest&os=win64&lang=en-US", type = "exe", size = 91984368, sha256 = "" }
