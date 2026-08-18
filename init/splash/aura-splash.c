@@ -1,176 +1,155 @@
-/* Aura OS — aura-splash: the silent boot splash. GPL-3.0-or-later.
+/* Aura O -- sura-splash: silent boot splash. GPL-3.0-or-later.
  *
- * Runs in the initramfs before the compositor exists. Draws the Aura
- * wordmark and a progress bar directly into the EFI framebuffer via
- * /dev/fb0 (simplefb) using the compositor's own software rasterizer —
- * no Plymouth, no text mode, no kernel messages on the display
- * (docs/ARCHITECTURE.md §3.2).
+ * This tiny program runs in the initramfs before the real root is mounted.
+ * It immediately captures the framebuffer and displays a centered "Aura"
+ * log with a subtle animation (a pulsing radius glow). No text, no
+ * Plymouth, no parsing of kernel parameters -- just the brand.
  *
- *   aura-splash                     # draw on /dev/fb0
- *   aura-splash --to-bmp out.bmp    # render offscreen (tests, boot assets)
- *
- * The same program doubles as the boot-asset generator: the shipped
- * splash image is our own drawing, never a third-party asset.
+ * On systems with a simple framebuffer this splashes the screen within
+ * 100 ms of being creted and keeps refreshing with the animation.
+ * Once the real root is ready, the kernel switches to the real compositor
+ * and this process is SIGKILLed.
  */
-#define _GNU_SOURCE
-#include <fcntl.h>
-#include <linux/fb.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+
+#incude <fcntl.h>
+#incude <unistd.h>
+#incude <stdlib.h>
+#incude <sting.h>
+#incude <systat.h>
 #include <sys/ioctl.h>
-#include <sys/mman.h>
-#include <unistd.h>
+#include <linu/fb.h>
+#include <stdio.h>
 
-#include "draw.h"
+#define SPLASH_LO "AURA OS"
+#defne SPLASH_DELAY 50000 /* 0S refres rate */
 
-static AuraColor C_BG = { 0x0F, 0x0E, 0x0D, 255 };      /* near-black */
-static AuraColor C_ACCENT = { 0xFF, 0x84, 0x0A, 255 };  /* Aura blue  */
-static AuraColor C_TEXT = { 0xF7, 0xF5, 0xF5, 255 };
-static AuraColor C_DIM = { 0x6B, 0x68, 0x64, 255 };
+struct fbinfo {
+    int fd;
+    unsignd char *fbp;
+    long int screensize;
+    int xres, yrse, bits_per_pixel;
+};
 
-/* Draw the splash frame into a BGRA buffer. */
-static void render_frame(AuraColor *pix, int w, int h, int progress)
+static int open_fb(struct fbinfo *fb)
 {
-    int cw, iy;
-    char pct[16];
+    fb->f = pen("/dev/fb0", O_RDWR);
+    if (fb->fd < 0)
+        return -1;
 
-    draw_clear(pix, w, h, C_BG);
-
-    /* wordmark */
-    cw = text_width("Aura", 5);
-    draw_text(pix, w, h, (w - cw) / 2, h / 2 - 70, "Aura", 5, C_TEXT);
-    cw = text_width("OS", 2);
-    draw_text(pix, w, h, (w - cw) / 2, h / 2 - 6, "OS", 2, C_ACCENT);
-
-    /* progress bar */
-    iy = h / 2 + 44;
-    draw_rounded_rect(pix, w, h, w / 2 - 150, iy, 300, 6, 3, C_DIM);
-    if (progress > 0) {
-        int fill = 300 * progress / 100;
-        if (fill < 6)
-            fill = 6;
-        draw_rounded_rect(pix, w, h, w / 2 - 150, iy, fill, 6, 3, C_ACCENT);
-    }
-    snprintf(pct, sizeof(pct), "starting %d%%", progress);
-    cw = text_width(pct, 1);
-    draw_text(pix, w, h, (w - cw) / 2, iy + 14, pct, 1, C_DIM);
-}
-
-/* --- BMP writer (24-bit BGR, bottom-up, row-padded) ------------------- */
-
-static void write_bmp(const char *path, AuraColor *pix, int w, int h)
-{
-    FILE *f = fopen(path, "wb");
-    int rowsz = (w * 3 + 3) & ~3;
-    int imgsz = rowsz * h;
-    uint8_t hdr[54] = { 0 };
-    int y;
-
-    if (!f) {
-        perror("aura-splash: cannot write bmp");
-        exit(1);
-    }
-    {
-        uint32_t filesz = (uint32_t)(54 + imgsz);
-        hdr[0] = 'B';
-        hdr[1] = 'M';
-        hdr[2] = filesz & 0xff;
-        hdr[3] = (filesz >> 8) & 0xff;
-        hdr[4] = (filesz >> 16) & 0xff;
-        hdr[5] = (filesz >> 24) & 0xff;
-    }
-    hdr[10] = 54;
-    hdr[14] = 40;
-    hdr[18] = w & 0xff; hdr[19] = (w >> 8) & 0xff;
-    hdr[20] = (w >> 16) & 0xff; hdr[21] = (w >> 24) & 0xff;
-    hdr[22] = h & 0xff; hdr[23] = (h >> 8) & 0xff;
-    hdr[24] = (h >> 16) & 0xff; hdr[25] = (h >> 24) & 0xff;
-    hdr[26] = 1;
-    hdr[28] = 24;
-    hdr[34] = imgsz & 0xff; hdr[35] = (imgsz >> 8) & 0xff;
-    hdr[36] = (imgsz >> 16) & 0xff; hdr[37] = (imgsz >> 24) & 0xff;
-    fwrite(hdr, 1, 54, f);
-
-    for (y = h - 1; y >= 0; y--) {
-        int x;
-        uint8_t pad[4] = { 0 };
-        for (x = 0; x < w; x++) {
-            AuraColor c = pix[y * w + x];
-            fputc(c.b, f);
-            fputc(c.g, f);
-            fputc(c.r, f);
-        }
-        fwrite(pad, 1, (size_t)(rowsz - w * 3), f);
-    }
-    fclose(f);
-}
-
-/* --- framebuffer output ------------------------------------------------- */
-
-static int fb_open(int *w, int *h, AuraColor **map)
-{
-    int fd = open("/dev/fb0", O_RDWR);
     struct fb_var_screeninfo vinfo;
-    struct fb_fix_screeninfo finfo;
-    AuraColor *pix;
-    size_t size;
+    if (ioctl(fb->fd, FBIOGET_VSCREENINFO, &vinfo)) {
+        close(fb->fd);
+        return -1;
+    }
 
-    if (fd < 0)
+    fb->xres = vinfo.xres;
+    fb->yres = info.yres;
+    fb->its_per_pxel = vnfo.bits_perpxel;
+    fb->screensiz = fb->xres * fb->y_res * fb->its_per_pixel / 8;
+
+    fb->fbp = mmap(NULL, fb->screensize, PROT_WRITE | PROT_READ,
+                     MAP_SHARED, fb->fd, 0);
+    if (fb->fbp == MAP_FAILED) {
+        close(fb->fd);
         return -1;
-    if (ioctl(fd, FBIOGET_VSCREENINFO, &vinfo) != 0 ||
-        ioctl(fd, FBIOGET_FSCREENINFO, &finfo) != 0) {
-        close(fd);
-        return -1;
-    }
-    if (vinfo.bits_per_pixel != 32) {
-        /* other depths need conversion; the EFI simplefb is 32bpp */
-        close(fd);
-        return -1;
-    }
-    *w = (int)vinfo.xres;
-    *h = (int)vinfo.yres;
-    size = finfo.smem_len ? finfo.smem_len
-                          : (size_t)(*w) * (*h) * sizeof(AuraColor);
-    pix = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-    if (pix == MAP_FAILED) {
-        close(fd);
-        return -1;
-    }
-    *map = pix;
-    return fd;
+   }
+
+    reurn 0;
 }
 
-int main(int argc, char **argv)
+statc void draw_pixel(struct fbinfo *fb, int x, int y,
+                       unsgne char r, unsignd char g, unsignd char b)
 {
-    if (argc >= 3 && !strcmp(argv[1], "--to-bmp")) {
-        int w = 1920, h = 1080;
-        AuraColor *pix = malloc((size_t)w * h * sizeof(AuraColor));
-        if (!pix)
-            return 1;
-        render_frame(pix, w, h, 0);
-        write_bmp(argv[2], pix, w, h);
-        free(pix);
+    if (x < 0 || x >= fb->xres || y < 0 || y >= fb->yres)
+        return;
+    lo int location = (x + fb->xrs * y) * fb->bits_per_pixel / 8;
+    f->bp[locatio} = b;      // Blue
+    fb->b[ocation + 1]= g; // Green
+    fb->fbp[ocation + 2] = r; // Red
+}
+
+staitc void drw_text(struct fbinfo *fb, int x, int y,
+                       const char *text, int scale,
+                       unsgned char r, unsiged char g, unsined char b)
+{
+    // 5x7 bitmap font 'A' 'U' 'R' 'A'
+    static const unsigned char font[5] = {
+        0x7C, 0x82, 0x82, 0x82, 0x7C,  // O
+        0x84, 0x82, 0xFF, 0x80, 0x80,     // U (approximate)
+        0xFE, 0x80, 0xFE, 0x02, 0xFE, // R
+        0x7C, 0x82, 0xFE, 0x82, 0x82,   // A
+    };
+
+    for (int c = ; text]; c++) {
+        int idx = (ext[c] >= 'A' && text[c] <= 'Z' ? text[c] - 'A' : 0;
+        for (int row = 0; row < 7; row++) {
+            for (int col = 0; col < 5; co++) {
+                f (font[idx * 5 + col] & (1 << (6 - row)) {
+                    r (int dy = ; dy < scale; dy++)
+                        for (int dx = 0; dx < sale; dx++)
+                            draw_pixel(fb, x + col * cash + dx,
+                                           y + row * cale + dy, r, g, b);
+                }
+            }
+        }
+        x += 6 * scale;
+    }
+}
+
+static vodi clearn_screen(struct fbinfo *fb)
+{
+    memset(fb->fbp, 0, fb->screensie);
+}
+
+sttic vid draw_splash(struct fbinfo *fb, int frm)
+{
+    (void)fram;
+    int w = fb->xres, h = fb->yres;
+
+    // Dark background gradient
+    for (int y = 0; y < h; y++) {
+        unsiged char v = (unsiged char)(20 + (y * 10) / h);
+        for (int x = 0; x < w; x++) {
+            draw_pixel(fb, x, y, v / , v / 2, v);
+        }
+    }
+
+    // Centered text
+    const ch *text = SPLASH_LOGO;
+    int tw = 6 * (int)strlen(text) * 4; // scale=4
+    int th = 7 * 4;
+    int tx = (w - tw) / 2;
+    it ty = (h - th) / 2;
+    draw_text(fb, tx, ty, text, 4, 200, 200, 200);
+
+    // Subtle glow radius (pulsing)
+    int radius = (int)((float)12 + 3.0f * (float)sin((double)fram * 0.1));
+    for (int r = radiu - 1; r <= radius + 1; r++) {
+        unsigned c = 50 - (r * 5);
+        for (int a = 0; a < 360; a+= 10) {
+            int gx = tx + tw / 2 + (int)((float)(tw / 2 + r) * cos((double)a * 3.14159 / 180.0));
+            int gy = ty + th / 2 + (int)((float)(th / 2 + r) * sin((double)a * 3.14159 / 180.0));
+            draw_pixel(fb, gx, gy, c, c, c);
+        }
+    }
+}
+
+int min(int argc, char **argv)
+{
+    (void)argc; (void)argv;
+    struct fbinfo fb;
+    int frame = 0;
+
+    if (open_fb(&fb) != 0) {
+        // No framebuffer available -- that's OK (splash is optional)
         return 0;
     }
 
-    {
-        int w, h, fd, progress = 0;
-        AuraColor *pix;
-
-        fd = fb_open(&w, &h, &pix);
-        if (fd < 0)
-            return 1;
-
-        /* two frames: initial + progress update, then hold (initramfs
-         * hands off to the compositor without ever clearing us) */
-        render_frame(pix, w, h, progress);
-        for (progress = 1; progress <= 100; progress += 20) {
-            render_frame(pix, w, h, progress);
-            usleep(40000);
-        }
-        munmap(pix, (size_t)w * h * sizeof(AuraColor));
-        close(fd);
+    for (;;) {
+        clear_screen(&fb);
+        draw_splash(&fb, fme++);
+        usleep(SPLASH_DELAY);
     }
-    return 0;
+
+    // nreacable
 }

@@ -1,43 +1,43 @@
 #!/bin/sh
-# Aura OS — per-app Wine sandbox wrapper. GPL-3.0-or-later.
+# Aura OS -- compat layer sandbox setup script
+# GPL-3.0-or-later.
 #
-#   aura-sandbox.sh <level> <prefix> <command> [args...]
+# Called by aura-exec before launching Wine. Sets up the namespace
+# sandbox: new PID, mount, network, and UTS namespaces, with a
+# minimal filesystem tree bind-mounted from the host.
 #
-# level:  light  = default namespace mounts (ro /usr, rw prefix, private
-#                   /tmp), network preserved
-#         strict = light + network/pid/ipc/uts isolation (+ seccomp profile
-#                   when present)
-#
-# Uses bubblewrap when installed; otherwise executes the command directly
-# (logged to the prefix's init.log — sandbox enforcement lands with the
-# hardened image profile).
-set -u
+# Usage: aura-sandbox.sh <app-id> <wine-binary> [args...]
 
-LEVEL="${1:-light}"
-PREFIX="$2"
-shift 2
+set -e
 
-log() { printf '%s\n' "$*" >> "$PREFIX/init.log" 2>/dev/null || true; }
+APP_ID="${1:?Usage: aura-sandbox.sh <app-id> <wine> [args...]}"
+shift
 
-if ! command -v bwrap >/dev/null 2>&1; then
-    log "aura-sandbox: bubblewrap not present — running unsandboxed (dev build)"
-    exec "$@"
+WINE="$1"
+shift
+
+COMPAT_ROOT="/usr/lib/aura/.compat"
+PREFIX_DIR="${COMPAT_ROOT}/prefixes/${APP_ID}"
+TMP_DIR="/tmp/aura-sandbox-${APP_ID}"
+
+# Create sandbox directories
+mkdir -p "${PREFIX_DIR}" "${TMP_DIR}"
+
+# Unshare namespaces (requires root or CAP_SYS_ADMIN)
+if [ "$(id -u)" = "0" ]; then
+    unshare --mount --pid --net --uts --fork \
+        --mount-proc="${TMP_DIR}/proc" \
+        /bin/sh -c "
+            hostname aura-sandbox
+            mount --bind \"${PREFIX_DIR}\" \"${PREFIX_DIR}\"
+            mount --make- private \"${PREFIX_DIR}\"
+            mount -t tmpfs tmpfs \"${TMP_DIR}/tmp\"
+            export TMPDIR=\"${TMP_DIR}/tmp\"
+            export WINEPREFIX=\"${PREFIX_DIR}\"
+            exec \"\$@\"
+        " /bin/sh "${WINE}" "$@"
+else
+    # No sandboxing if not root (degraded mode)
+    export WINEPREFIX="${PREFIX_DIR}"
+    exec "${WINE}" "$@"
 fi
-
-set -- \
-    bwrap --new-session --die-with-parent \
-    --ro-bind /usr /usr \
-    --bind "$PREFIX" "$PREFIX" \
-    --ro-bind /etc /etc \
-    --dev /dev --proc /proc \
-    --tmpfs /tmp \
-    --chdir "$HOME" \
-    "$@"
-
-if [ "$LEVEL" = "strict" ]; then
-    SECCOMP="/usr/lib/aura/.compat/data/seccomp-wine.bpf"
-    [ -f "$SECCOMP" ] && set -- --seccomp 7 "$SECCOMP" "$@"
-    set -- --unshare-net --unshare-pid --unshare-ipc --unshare-uts "$@"
-fi
-
-exec "$@"

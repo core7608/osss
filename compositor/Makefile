@@ -22,9 +22,14 @@ CPPFLAGS = -Isrc -Ishell -Iwindow-manager -Itheming $(WLR_CFLAGS) $(XKB_CFLAGS)
 # wlr_buffer_init lives in wlroots' unstable interface header.
 UNSTABLE = -DWLR_USE_UNSTABLE
 
-CORE = shell/draw.c shell/effects.c window-manager/wm.c
+CORE = shell/draw.c shell/effects.c shell/blur.c shell/font.c window-manager/wm.c
 
 BIN = bin/aura-shell
+
+# FreeType and XCB for font rendering and XWayland
+FT_CFLAGS := $(shell pkg-config --cflags freetype2 2>/dev/null || echo "")
+FT_LIBS   := $(shell pkg-config --libs freetype2 2>/dev/null || echo "-lfreetype")
+XCB_LIBS  := $(shell pkg-config --libs xcb xcb-composite 2>/dev/null || echo "-lxcb -lxcb-composite")
 
 .PHONY: all test clean check
 
@@ -35,10 +40,10 @@ bin:
 
 bin/%.o: %.c
 	@mkdir -p $(dir $@)
-	$(CC) $(CPPFLAGS) $(UNSTABLE) $(CFLAGS) $(CWARN) -c $< -o $@
+	$(CC) $(CPPFLAGS) $(FT_CFLAGS) $(UNSTABLE) $(CFLAGS) $(CWARN) -c $< -o $@
 
-$(BIN): $(CORE:%.c=bin/%.o) $(addprefix bin/,src/server.o src/ui.o src/xdg.o src/seat.o src/main.o shell/buffer.o)
-	$(CC) $(CFLAGS) -o $@ $^ $(WLR_LIBS) $(XKB_LIBS) $(WAYLAND_LIBS) -lm -pthread
+$(BIN): $(CORE:%.c=bin/%.o) $(addprefix bin/,src/server.o src/ui.o src/xdg.o src/seat.o src/main.o src/xwayland.o shell/buffer.o)
+	$(CC) $(CFLAGS) -o $@ $^ $(WLR_LIBS) $(XKB_LIBS) $(WAYLAND_LIBS) $(FT_LIBS) $(XCB_LIBS) -lm -pthread
 
 # --- pure unit tests (no wlroots needed) --------------------------------
 

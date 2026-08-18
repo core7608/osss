@@ -23,6 +23,7 @@
 
 #include "seat.h"
 #include "xdg.h"
+#include "xwayland.h"
 
 static struct aura_server *g_server;
 
@@ -158,7 +159,7 @@ bool server_init(struct aura_server *server, bool show_login)
     server->allocator = wlr_allocator_autocreate(server->backend,
                                                  server->renderer);
 
-    wlr_compositor_create(server->display, 6, server->renderer);
+    server->compositor = wlr_compositor_create(server->display, 6, server->renderer);
     wlr_data_device_manager_create(server->display);
     wlr_text_input_manager_v3_create(server->display);
 
@@ -198,6 +199,11 @@ bool server_init(struct aura_server *server, bool show_login)
     seat_init(server);
     xdg_init(server);
 
+    /* XWayland (optional: silent failure if no XWayland binary) */
+    if (!xwayland_init(server)) {
+        wlr_log(WLR_INFO, "aura-shell: continuing without XWayland");
+    }
+
     ui_show_login(server->ui, show_login);
     return true;
 }
@@ -214,6 +220,7 @@ void server_fini(struct aura_server *server)
     wl_list_remove(&server->cursor_motion_absolute.link);
     wl_list_remove(&server->cursor_button.link);
     wl_list_remove(&server->cursor_axis.link);
+    xwayland_fini(server);
     ui_destroy(server->ui);
     wm_destroy(server->wm);
     wl_display_destroy_clients(server->display);
