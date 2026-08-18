@@ -13,6 +13,7 @@
 *.so.*
 *.out
 init/*.elf
+init/bin/
 
 # Buildroot / build output (never commit built artifacts)
 build/output/
