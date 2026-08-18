@@ -1,0 +1,5 @@
+config BR2_PACKAGE_AURA_SYSTEM_APPS
+	bool "aura-system-apps"
+	help
+	  The Aura OS system application suite (13 apps) built from
+	  system-apps/ against the compositor rasterizer and design tokens.
