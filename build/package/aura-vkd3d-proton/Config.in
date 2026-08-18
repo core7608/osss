@@ -1,0 +1,6 @@
+config BR2_PACKAGE_AURA_VKD3D_PROTON
+	bool "aura-vkd3d-proton"
+	depends on BR2_PACKAGE_AURA_WINE
+	help
+	  VKD3D-Proton (LGPL-2.1-or-later): Direct3D 12 translation to
+	  Vulkan, installed into /usr/lib/aura/.compat/vkd3d/.
