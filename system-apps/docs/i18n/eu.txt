@@ -1,0 +1,15 @@
+# Aura OS — eu catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Bai
+no=Ez
+open=Ireki
+cancel=Utzi
+close=Itxi
+save=Gorde
+search=Bilatu
+settings=Ezarpenak
+about=Aura-ri buruz
+applications=Aplikazioak
+hello=Kaixo
+help=Laguntza

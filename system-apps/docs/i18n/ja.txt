@@ -1,0 +1,15 @@
+# Aura OS — ja catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=はい
+no=いいえ
+open=開く
+cancel=キャンセル
+close=閉じる
+save=保存
+search=検索
+settings=設定
+about=Aura について
+applications=アプリケーション
+hello=こんにちは
+help=ヘルプ

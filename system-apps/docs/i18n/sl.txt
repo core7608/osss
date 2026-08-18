@@ -1,0 +1,15 @@
+# Aura OS — sl catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Da
+no=Ne
+open=Odpri
+cancel=Prekliči
+close=Zapri
+save=Shrani
+search=Išči
+settings=Nastavitve
+about=O Auri
+applications=Aplikacije
+hello=Živjo
+help=Pomoč

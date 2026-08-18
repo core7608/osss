@@ -1,0 +1,15 @@
+# Aura OS — af catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Ja
+no=Nee
+open=Maak oop
+cancel=Kanselleer
+close=Maak toe
+save=Stoor
+search=Soek
+settings=Instellings
+about=Oor Aura
+applications=Toepassings
+hello=Hallo
+help=Hulp

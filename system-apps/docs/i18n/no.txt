@@ -1,0 +1,15 @@
+# Aura OS — no catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Ja
+no=Nei
+open=Åpne
+cancel=Avbryt
+close=Lukk
+save=Lagre
+search=Søk
+settings=Innstillinger
+about=Om Aura
+applications=Apper
+hello=Hei
+help=Hjelp

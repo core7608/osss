@@ -1,0 +1,15 @@
+# Aura OS — sw catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Ndiyo
+no=Hapana
+open=Fungua
+cancel=Ghairi
+close=Funga
+save=Hifadhi
+search=Tafuta
+settings=Mipangilio
+about=Kuhusu Aura
+applications=Programu
+hello=Habari
+help=Msaada

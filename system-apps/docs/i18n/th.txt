@@ -1,0 +1,15 @@
+# Aura OS — th catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=ใช่
+no=ไม่
+open=เปิด
+cancel=ยกเลิก
+close=ปิด
+save=บันทึก
+search=ค้นหา
+settings=การตั้งค่า
+about=เกี่ยวกับ Aura
+applications=แอปพลิเคชัน
+hello=สวัสดี
+help=ช่วยเหลือ

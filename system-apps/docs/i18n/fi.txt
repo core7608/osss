@@ -1,0 +1,15 @@
+# Aura OS — fi catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Kyllä
+no=Ei
+open=Avaa
+cancel=Peruuta
+close=Sulje
+save=Tallenna
+search=Hae
+settings=Asetukset
+about=Tietoja Aurasta
+applications=Sovellukset
+hello=Hei
+help=Ohje

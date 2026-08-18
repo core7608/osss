@@ -1,0 +1,15 @@
+# Aura OS — hu catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Igen
+no=Nem
+open=Megnyitás
+cancel=Mégse
+close=Bezárás
+save=Mentés
+search=Keresés
+settings=Beállítások
+about=Az Aura névjegye
+applications=Alkalmazások
+hello=Szia
+help=Súgó

@@ -1,0 +1,15 @@
+# Aura OS — el catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Ναι
+no=Όχι
+open=Άνοιγμα
+cancel=Ακύρωση
+close=Κλείσιμο
+save=Αποθήκευση
+search=Αναζήτηση
+settings=Ρυθμίσεις
+about=Σχετικά με το Aura
+applications=Εφαρμογές
+hello=Γεια
+help=Βοήθεια

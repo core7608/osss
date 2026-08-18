@@ -61,6 +61,13 @@ void ui_card(AuraCanvas *c, int x, int y, int w, int h,
 void ui_text_block(AuraCanvas *c, int x, int y, const char *heading,
                    const char *body);
 
+/* macOS-style wallpaper: vertical gradient (dark-aware). */
+void ui_wallpaper(AuraCanvas *c);
+
+/* The left Aura menu panel (Apple-style). */
+void ui_menu(AuraCanvas *c, int x, int y, const char **items, int n,
+             int selected);
+
 /* helpers */
 int ui_text_width_at(const char *s, int scale);
 void ui_clip_text(char *out, size_t outsz, const char *s, int max_w,

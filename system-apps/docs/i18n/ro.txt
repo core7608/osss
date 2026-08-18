@@ -1,0 +1,15 @@
+# Aura OS — ro catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Da
+no=Nu
+open=Deschide
+cancel=Anulează
+close=Închide
+save=Salvează
+search=Caută
+settings=Setări
+about=Despre Aura
+applications=Aplicații
+hello=Bună
+help=Ajutor

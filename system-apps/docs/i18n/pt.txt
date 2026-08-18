@@ -1,0 +1,15 @@
+# Aura OS — pt catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Sim
+no=Não
+open=Abrir
+cancel=Cancelar
+close=Fechar
+save=Salvar
+search=Pesquisar
+settings=Ajustes
+about=Sobre o Aura
+applications=Aplicações
+hello=Olá
+help=Ajuda

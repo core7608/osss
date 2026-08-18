@@ -1,0 +1,15 @@
+# Aura OS — vi catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Có
+no=Không
+open=Mở
+cancel=Hủy
+close=Đóng
+save=Lưu
+search=Tìm kiếm
+settings=Cài đặt
+about=Giới thiệu về Aura
+applications=Ứng dụng
+hello=Xin chào
+help=Trợ giúp

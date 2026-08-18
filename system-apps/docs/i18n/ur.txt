@@ -1,0 +1,15 @@
+# Aura OS — ur catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 1
+name=Aura OS
+yes=ہاں
+no=نہیں
+open=کھولیں
+cancel=منسوخ کریں
+close=بند کریں
+save=محفوظ کریں
+search=تلاش
+settings=ترتیبات
+about=Aura کے بارے میں
+applications=ایپلیکیشنز
+hello=ہیلو
+help=مدد

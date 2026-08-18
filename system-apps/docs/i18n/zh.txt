@@ -1,0 +1,15 @@
+# Aura OS — zh catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=是
+no=否
+open=打开
+cancel=取消
+close=关闭
+save=保存
+search=搜索
+settings=设置
+about=关于 Aura
+applications=应用程序
+hello=你好
+help=帮助

@@ -1,0 +1,15 @@
+# Aura OS — fa catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 1
+name=Aura OS
+yes=بله
+no=خیر
+open=باز کردن
+cancel=لغو
+close=بستن
+save=ذخیره
+search=جستجو
+settings=تنظیمات
+about=درباره Aura
+applications=برنامه‌ها
+hello=سلام
+help=راهنما

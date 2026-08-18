@@ -1,0 +1,15 @@
+# Aura OS — am catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=አዎ
+no=አይ
+open=ክፈት
+cancel=ሰርዝ
+close=ዝጋ
+save=አስቀምጥ
+search=ፈልግ
+settings=ቅንብሮች
+about=ስለ Aura
+applications=መተግበሪያዎች
+hello=ሰላም
+help=እገዛ

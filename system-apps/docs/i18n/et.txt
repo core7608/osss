@@ -1,0 +1,15 @@
+# Aura OS — et catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Jah
+no=Ei
+open=Ava
+cancel=Tühista
+close=Sulge
+save=Salvesta
+search=Otsi
+settings=Seaded
+about=Aura teave
+applications=Rakendused
+hello=Tere
+help=Abi

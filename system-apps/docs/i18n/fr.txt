@@ -1,0 +1,15 @@
+# Aura OS — fr catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Oui
+no=Non
+open=Ouvrir
+cancel=Annuler
+close=Fermer
+save=Enregistrer
+search=Rechercher
+settings=Réglages
+about=À propos d'Aura
+applications=Applications
+hello=Bonjour
+help=Aide

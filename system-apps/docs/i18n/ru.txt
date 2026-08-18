@@ -1,0 +1,15 @@
+# Aura OS — ru catalog (auto-generated, community-review starting point)
+# Language: Аура ОС — RTL: 0
+name=Аура ОС
+yes=Да
+no=Нет
+open=Открыть
+cancel=Отмена
+close=Закрыть
+save=Сохранить
+search=Поиск
+settings=Настройки
+about=Об Ауре
+applications=Приложения
+hello=Привет
+help=Справка

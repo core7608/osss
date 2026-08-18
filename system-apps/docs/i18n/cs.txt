@@ -1,0 +1,15 @@
+# Aura OS — cs catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Ano
+no=Ne
+open=Otevřít
+cancel=Zrušit
+close=Zavřít
+save=Uložit
+search=Hledat
+settings=Nastavení
+about=O Auře
+applications=Aplikace
+hello=Ahoj
+help=Nápověda

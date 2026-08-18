@@ -1,0 +1,15 @@
+# Aura OS — ar catalog (auto-generated, community-review starting point)
+# Language: أورا أو إس — RTL: 1
+name=أورا أو إس
+yes=نعم
+no=لا
+open=فتح
+cancel=إلغاء
+close=إغلاق
+save=حفظ
+search=بحث
+settings=الإعدادات
+about=حول أورا
+applications=التطبيقات
+hello=مرحبًا
+help=مساعدة

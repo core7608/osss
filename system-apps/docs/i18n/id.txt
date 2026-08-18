@@ -1,0 +1,15 @@
+# Aura OS — id catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Ya
+no=Tidak
+open=Buka
+cancel=Batal
+close=Tutup
+save=Simpan
+search=Cari
+settings=Pengaturan
+about=Tentang Aura
+applications=Aplikasi
+hello=Halo
+help=Bantuan

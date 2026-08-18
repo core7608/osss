@@ -1,0 +1,15 @@
+# Aura OS — sv catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Ja
+no=Nej
+open=Öppna
+cancel=Avbryt
+close=Stäng
+save=Spara
+search=Sök
+settings=Inställningar
+about=Om Aura
+applications=Program
+hello=Hej
+help=Hjälp

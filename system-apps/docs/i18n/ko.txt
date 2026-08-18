@@ -1,0 +1,15 @@
+# Aura OS — ko catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=예
+no=아니요
+open=열기
+cancel=취소
+close=닫기
+save=저장
+search=검색
+settings=설정
+about=Aura 정보
+applications=응용 프로그램
+hello=안녕하세요
+help=도움말

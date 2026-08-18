@@ -1,0 +1,15 @@
+# Aura OS — lt catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Taip
+no=Ne
+open=Atidaryti
+cancel=Atšaukti
+close=Uždaryti
+save=Išsaugoti
+search=Ieškoti
+settings=Nustatymai
+about=Apie Aurą
+applications=Programos
+hello=Sveiki
+help=Žinynas

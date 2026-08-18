@@ -1,0 +1,15 @@
+# Aura OS — lv catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Jā
+no=Nē
+open=Atvērt
+cancel=Atcelt
+close=Aizvērt
+save=Saglabāt
+search=Meklēt
+settings=Iestatījumi
+about=Par Aura
+applications=Lietotnes
+hello=Sveiki
+help=Palīdzība

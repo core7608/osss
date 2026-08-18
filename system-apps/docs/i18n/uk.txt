@@ -1,0 +1,15 @@
+# Aura OS — uk catalog (auto-generated, community-review starting point)
+# Language: Аура ОС — RTL: 0
+name=Аура ОС
+yes=Так
+no=Ні
+open=Відкрити
+cancel=Скасувати
+close=Закрити
+save=Зберегти
+search=Пошук
+settings=Налаштування
+about=Про Aura
+applications=Програми
+hello=Привіт
+help=Довідка

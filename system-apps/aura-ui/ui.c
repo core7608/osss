@@ -70,6 +70,52 @@ static AuraColor T_on_accent(void)
                    : (AuraColor)AURA_COLOR_LIGHT_TEXT_ON_ACCENT;
 }
 
+static AuraColor lerp(AuraColor a, AuraColor b, float t)
+{
+    AuraColor c;
+    c.r = (uint8_t)(a.r + (b.r - a.r) * t);
+    c.g = (uint8_t)(a.g + (b.g - a.g) * t);
+    c.b = (uint8_t)(a.b + (b.b - a.b) * t);
+    c.a = 255;
+    return c;
+}
+
+void ui_wallpaper(AuraCanvas *c)
+{
+    AuraColor top = ui_dark ? (AuraColor)AURA_COLOR_DARK_BACKGROUND
+                            : (AuraColor)AURA_COLOR_LIGHT_BACKGROUND;
+    AuraColor bottom = ui_dark ? (AuraColor){ 0x28, 0x28, 0x2E, 255 }
+                               : (AuraColor){ 0xD8, 0xD8, 0xE0, 255 };
+    int y;
+    for (y = 0; y < c->h; y++) {
+        AuraColor col = lerp(top, bottom, (float)y / (float)c->h);
+        int x;
+        for (x = 0; x < c->w; x++)
+            c->pix[y * c->w + x] = col;
+    }
+}
+
+void ui_menu(AuraCanvas *c, int x, int y, const char **items, int n,
+             int selected)
+{
+    int i, w = 220;
+    for (i = 0; i < n; i++) {
+        int tw = text_width(items[i], 1);
+        if (tw + 40 > w)
+            w = tw + 40;
+    }
+    draw_rounded_rect(c->pix, c->w, c->h, x, y, w, n * 26 + 12, 10,
+                      T_translucent());
+    for (i = 0; i < n; i++) {
+        int iy = y + 6 + i * 26;
+        if (i == selected)
+            draw_rounded_rect(c->pix, c->w, c->h, x + 6, iy, w - 12, 24, 7,
+                              T_accent());
+        draw_text(c->pix, c->w, c->h, x + 16, iy + 8, items[i], 1,
+                  i == selected ? T_on_accent() : T_text());
+    }
+}
+
 AuraCanvas *ui_canvas(int w, int h, AuraColor bg)
 {
     AuraCanvas *c = calloc(1, sizeof(*c));

@@ -1,0 +1,15 @@
+# Aura OS — gl catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Si
+no=Non
+open=Abrir
+cancel=Cancelar
+close=Pechar
+save=Gardar
+search=Buscar
+settings=Axustes
+about=Sobre Aura
+applications=Aplicacións
+hello=Ola
+help=Axuda

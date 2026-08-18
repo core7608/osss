@@ -1,0 +1,15 @@
+# Aura OS — tr catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Evet
+no=Hayır
+open=Aç
+cancel=İptal
+close=Kapat
+save=Kaydet
+search=Ara
+settings=Ayarlar
+about=Aura Hakkında
+applications=Uygulamalar
+hello=Merhaba
+help=Yardım

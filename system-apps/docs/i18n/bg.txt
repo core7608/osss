@@ -1,0 +1,15 @@
+# Aura OS — bg catalog (auto-generated, community-review starting point)
+# Language: Aura OS — RTL: 0
+name=Aura OS
+yes=Да
+no=Не
+open=Отвори
+cancel=Отказ
+close=Затвори
+save=Запази
+search=Търсене
+settings=Настройки
+about=За Aura
+applications=Приложения
+hello=Здравей
+help=Помощ
