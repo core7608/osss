@@ -1,0 +1,8 @@
+config BR2_PACKAGE_AURA_SYSTEMD_BOOT
+	bool "aura-systemd-boot"
+	depends on BR2_x86_64
+	select BR2_PACKAGE_HOST_GNU_EFI
+	help
+	  systemd-boot, built from the systemd release tarball (bootloader
+	  target only), themed with the Aura splash and the silent loader
+	  config. No default GRUB on the installed system.

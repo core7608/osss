@@ -1,0 +1,10 @@
+config BR2_PACKAGE_AURA_SHELL
+	bool "aura-shell"
+	depends on BR2_PACKAGE_AURA_WLROOTS
+	select BR2_PACKAGE_LIBXKBCOMMON
+	select BR2_PACKAGE_MESA3D
+	select BR2_PACKAGE_EUDEV
+	help
+	  The Aura OS Wayland compositor (C on wlroots): menu bar, Dock,
+	  floating window management with traffic lights, search, overview,
+	  and the login screen — no display manager anywhere.
