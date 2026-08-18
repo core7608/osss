@@ -1,0 +1,5 @@
+https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.8.9/npp.8.8.9.Installer.x64.exe notepadpp.exe
+https://www.7-zip.org/a/7z2501-x64.exe 7zip.exe
+https://download.videolan.org/pub/videolan/vlc/3.0.21/win64/vlc-3.0.21-win64.exe vlc.exe
+https://dl.google.com/chrome/install/latest/chrome_installer.exe chrome.exe
+https://download.mozilla.org/?product=firefox-latest&os=win64&lang=en-US firefox.exe
