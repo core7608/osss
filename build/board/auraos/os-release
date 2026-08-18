@@ -1,0 +1,10 @@
+NAME="Aura OS"
+ID=auraos
+PRETTY_NAME="Aura OS 1.0 (Horizon)"
+VERSION="1.0 (Horizon)"
+VERSION_ID="1.0"
+VERSION_CODENAME=horizon
+HOME_URL="https://aura-os.dev"
+SUPPORT_URL="https://aura-os.dev/support"
+BUG_REPORT_URL="https://github.com/aura-os/aura-os/issues"
+BUILD_ID=stage1
