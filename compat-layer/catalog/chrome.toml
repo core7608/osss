@@ -1,0 +1,7 @@
+id = "chrome"
+name = "Google Chrome"
+summary = "The Chrome web browser"
+category = "Web"
+license = "Proprietary (freeware)"
+website = "https://www.google.com/chrome/"
+installer = { url = "https://dl.google.com/chrome/install/latest/chrome_installer.exe", type = "exe", size = 12411832, sha256 = "" }

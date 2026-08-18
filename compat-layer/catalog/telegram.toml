@@ -1,0 +1,7 @@
+id = "telegram"
+name = "Telegram Desktop"
+summary = "Messaging, fast and secure"
+category = "Communication"
+license = "GPL-3.0-or-later"
+website = "https://telegram.org/"
+installer = { url = "https://telegram.org/dl/desktop/win64", type = "exe", size = 54500848, sha256 = "" }

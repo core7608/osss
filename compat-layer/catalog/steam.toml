@@ -1,0 +1,7 @@
+id = "steam"
+name = "Steam"
+summary = "PC game store and launcher"
+category = "Games"
+license = "Proprietary (freeware)"
+website = "https://store.steampowered.com/"
+installer = { url = "https://cdn.cloudflare.steamstatic.com/client/installer/SteamSetup.exe", type = "exe", size = 2380800, sha256 = "" }

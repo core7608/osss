@@ -1,0 +1,4 @@
+# Aura OS — the essential app set (seeded into every injected image).
+# CI pre-downloads these installers, checksums them, and the App Center
+# shows them ready-to-run out of the box.
+ids = ["notepadpp", "7zip", "vlc", "chrome", "firefox"]

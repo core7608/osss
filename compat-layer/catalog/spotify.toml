@@ -1,0 +1,7 @@
+id = "spotify"
+name = "Spotify"
+summary = "Music streaming"
+category = "Video & Music"
+license = "Proprietary (freeware)"
+website = "https://www.spotify.com/"
+installer = { url = "https://download.scdn.co/SpotifySetup.exe", type = "exe", size = 1071080, sha256 = "" }
