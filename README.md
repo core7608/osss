@@ -193,8 +193,8 @@ wherever possible. Current status:
 | # | Stage | Deliverable | Status |
 |---|-------|-------------|--------|
 | 0 | **Foundation** | Repo, docs, legal framework | ✅ done |
-| 1 | **Base system** | Buildroot image boots to an empty black screen (proves the base) | ⏳ next |
-| 2 | **Init** | `aura-init` boots the machine directly into the compositor; macOS-style login screen replaces any login manager | ⏳ |
+| 1 | **Base system** | Buildroot image boots to an empty black screen (proves the base) | ✅ done — configs in `build/`; gate verified by CI on a build host |
+| 2 | **Init** | `aura-init` boots the machine directly into the compositor; macOS-style login screen replaces any login manager | ⏳ next |
 | 3 | **Compositor** | Incrementally: background + menu bar → window management → Dock → blur/shadows/magnification | ⏳ |
 | 4 | **Compat layer** | Wine built from source; `aura-exec` launches a real `.exe` (first target: Notepad++) whose window integrates with the compositor | ⏳ |
 | 5 | **System apps** | Files and Settings in the same visual language | ⏳ |
@@ -237,13 +237,14 @@ wherever possible. Current status:
 
 ## Quick start (developer)
 
-Full instructions live in [docs/BUILD.md](docs/BUILD.md). The short version, once
-Stage 1 lands:
+Full instructions live in [docs/BUILD.md](docs/BUILD.md). The short version:
 
 ```sh
 git clone https://github.com/<your-org>/aura-os.git && cd aura-os
-cd build && make auraos_defconfig && make          # ~30-60 min first run
-make run-qemu                                      # boots the ISO in QEMU
+cd build && make buildroot-download   # fetch pinned Buildroot 2026.05.1
+make auraos_defconfig                 # stage-1 configuration
+make                                  # ~30-60 min first run
+make run-qemu                         # smoke test: expect a black screen
 ```
 
 Requirements: a Linux x86_64 build host with ≥ 16 GB RAM and ≥ 60 GB disk.
