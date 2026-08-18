@@ -1,0 +1,171 @@
+name: ci
+
+# Aura OS — CI: unit tests on every push, ISO build + boot gate on main
+# and PRs touching build/, release artifacts + SBOM + signatures on tags.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      build_iso:
+        description: 'Build the full ISO (slow)'
+        type: boolean
+        default: true
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ------------------------------------------------------------------
+  # Fast unit tests for every component (no buildroot needed)
+  # ------------------------------------------------------------------
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: aura-init (C, static PID 1)
+        run: |
+          cd init && make check
+
+      - name: aura-shell compositor (wlroots build + tests)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq meson ninja-build pkg-config \
+            libwayland-dev libudev-dev libinput-dev libgbm-dev libdrm-dev \
+            libxkbcommon-dev libseat-dev libegl1-mesa-dev \
+            libdisplay-info-dev libliftoff-dev libxcb-composite0-dev \
+            libxcb-icccm4-dev libxcb-render-util0-dev libxcb-res0-dev \
+            libxcb-xfixes0-dev libxcb-errors-dev libxcb-present-dev \
+            libxcb-shm0-dev libxcb-xinput-dev libxcb-ewmh-dev \
+            libxcb-xkb-dev libgles2-mesa-dev libpixman-1-dev hwdata
+          curl -fsSL "https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/0.19.0/wlroots-0.19.0.tar.gz" | tar xz
+          cd wlroots-0.19.0
+          meson setup build -Dexamples=false -Dxwayland=disabled
+          sudo ninja -C build install
+          sudo cp build/protocol/*.h /usr/local/include/wlroots-0.19/
+          cd ../compositor
+          export PKG_CONFIG_PATH=/usr/local/lib/x86_64-linux-gnu/pkgconfig:/usr/local/share/pkgconfig
+          make clean && make
+          make bin/test-wm bin/test-draw bin/test-render bin/aura-test-client
+          ./bin/test-wm && ./bin/test-draw && ./bin/test-render
+
+      - name: aura-exec compat shim (Rust tests)
+        run: |
+          cd compat-layer && cargo test
+
+      - name: system apps suite
+        run: |
+          cd system-apps && make clean && make test && make all
+
+      - name: aura-splash
+        run: |
+          cd init/splash && make check
+
+  # ------------------------------------------------------------------
+  # Full ISO build (buildroot, cached) — the slow path
+  # ------------------------------------------------------------------
+  build-iso:
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.inputs.build_iso != 'false'
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Buildroot prerequisites
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential bison flex gettext \
+            rsync cpio python3 unzip bc wget file curl mtools genimage \
+            xorriso dosfstools qemu-utils
+
+      - name: Cache buildroot downloads + ccache
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/buildroot/dl
+            ~/.cache/ccache
+          key: auraos-buildroot-${{ hashFiles('build/configs/auraos_defconfig') }}
+
+      - name: Fetch pinned Buildroot
+        run: cd build && make buildroot-download
+
+      - name: Configure (stage-6 defconfig)
+        run: cd build && make auraos_defconfig
+
+      - name: Build the image
+        run: cd build && make -j$(nproc)
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: auraos-images
+          path: |
+            build/output/images/auraos.img
+            build/output/images/rootfs.iso9660
+            build/output/images/SHA256SUMS
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------
+  # Boot gate: the image must reach the boot target within budget
+  # ------------------------------------------------------------------
+  boot-gate:
+    needs: build-iso
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: auraos-images
+          path: images
+      - name: Install QEMU
+        run: sudo apt-get install -y -qq qemu-system-x86
+      - name: Boot budget (10 s on KVM, relaxed to 15 s without)
+        run: |
+          BUDGET=10000
+          [ -e /dev/kvm ] || BUDGET=15000
+          sh build/support/scripts/boot-gate.sh images/auraos.img "$BUDGET"
+
+  # ------------------------------------------------------------------
+  # Release: SBOM + Ed25519 signatures + changelog + artifacts
+  # ------------------------------------------------------------------
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [unit-tests, build-iso]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: auraos-images
+          path: images
+
+      - name: SBOM + corresponding sources
+        run: |
+          sh build/support/scripts/sbom.sh sbom.json
+          sh build/support/scripts/changelog.sh
+
+      - name: Sign the release
+        env:
+          AURA_RELEASE_KEY: ${{ secrets.AURA_RELEASE_KEY }}
+        run: |
+          echo "$AURA_RELEASE_KEY" > /tmp/release-key.pem
+          sh build/support/scripts/sign-release.sh images /tmp/release-key.pem
+          sh build/support/scripts/verify-release.sh images
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            images/*
+            sbom.json
+            CHANGELOG.md
+            RELEASES.md
+          body_path: RELEASES.md
