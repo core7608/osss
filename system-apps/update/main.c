@@ -1,5 +1,6 @@
 /* Aura OS — aura-update CLI. GPL-3.0-or-later. */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "update.h"
@@ -37,7 +38,10 @@ int main(int argc, char **argv)
                                           : (AuraColor)AURA_COLOR_LIGHT_BACKGROUND);
         if (!c)
             return 1;
-        update_render(c, 20, 20, 780, 440, U_AVAILABLE, "1.1", 0);
+        {
+            int stage = argc >= 4 ? atoi(argv[3]) : 2;
+            update_render(c, 20, 20, 780, 440, (UpdStage)stage, "1.1", 63);
+        }
         ui_save_ppm(c, argv[2]);
         ui_canvas_free(c);
         return 0;

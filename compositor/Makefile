@@ -94,3 +94,11 @@ bin/tests/xdg-shell-protocol.o: bin/tests/xdg-shell-protocol.c
 
 bin/aura-test-client: bin/tests/test_client.o bin/tests/xdg-shell-protocol.o
 	$(CC) $(CFLAGS) -o $@ $^ $(WAYLAND_CLIENT_LIBS)
+
+# --- compositor screen gallery (same render paths as ui.c) --------------
+bin/test-gallery: tests/gallery.c bin/shell/draw.o bin/shell/effects.o bin/window-manager/wm.o
+	$(CC) -Isrc -Ishell -Iwindow-manager -Itheming $(CFLAGS) $(CWARN) $^ -o $@ -lm
+
+gallery: bin/test-gallery
+	mkdir -p ../system-apps/docs/gallery
+	./bin/test-gallery ../system-apps/docs/gallery

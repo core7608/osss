@@ -1,5 +1,6 @@
 /* Aura OS — aura-settings CLI. GPL-3.0-or-later. */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "settings.h"
@@ -35,12 +36,13 @@ int main(int argc, char **argv)
         return 0;
     }
     if (argc >= 3 && !strcmp(argv[1], "--render")) {
+        int section = argc >= 4 ? atoi(argv[3]) : 0;
         AuraCanvas *c = ui_canvas(960, 600,
                                   ui_dark ? (AuraColor)AURA_COLOR_DARK_BACKGROUND
                                           : (AuraColor)AURA_COLOR_LIGHT_BACKGROUND);
         if (!c)
             return 1;
-        settings_render(c, 10, 10, 940, 580, secs, 0);
+        settings_render(c, 10, 10, 940, 580, secs, section);
         ui_save_ppm(c, argv[2]);
         ui_canvas_free(c);
         return 0;
