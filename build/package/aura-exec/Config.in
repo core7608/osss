@@ -1,0 +1,8 @@
+config BR2_PACKAGE_AURA_EXEC
+	bool "aura-exec"
+	depends on BR2_PACKAGE_HOST_RUSTC_ARCH_SUPPORTS
+	help
+	  The Aura OS silent launcher for Windows files (.exe/.msi/.bat):
+	  hidden Wine compatibility layer, per-app sandboxed prefixes, App
+	  Guard, compatibility profiles, DXVK/VKD3D. Native ELF binaries
+	  are refused outright.

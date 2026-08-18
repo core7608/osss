@@ -1,0 +1,30 @@
+config BR2_PACKAGE_AURA_WINE
+	bool "aura-wine"
+	depends on BR2_TOOLCHAIN_USES_GLIBC
+	depends on BR2_PACKAGE_FREETYPE
+	depends on BR2_PACKAGE_LIBX11
+	select BR2_PACKAGE_WAYLAND
+	select BR2_PACKAGE_WAYLAND_PROTOCOLS
+	select BR2_PACKAGE_LIBPNG
+	select BR2_PACKAGE_LIBXML2
+	select BR2_PACKAGE_FONTCONFIG
+	select BR2_PACKAGE_ZLIB
+	select BR2_PACKAGE_LIBXCB
+	select BR2_PACKAGE_XLIB_LIBXRENDER
+	select BR2_PACKAGE_XLIB_LIBXEXT
+	select BR2_PACKAGE_XLIB_LIBXFIXES
+	select BR2_PACKAGE_XLIB_LIBXXF86VM
+	select BR2_PACKAGE_MESA3D
+	select BR2_PACKAGE_MESA3D_VULKAN_DRIVER
+	help
+	  Wine, built from unmodified source, installed into the hidden
+	  tree /usr/lib/aura/.compat/runtimes/. 64-bit runtime; the WoW64
+	  dual-arch build is a follow-up.
+
+if BR2_PACKAGE_AURA_WINE
+
+config BR2_PACKAGE_AURA_WINE_VERSION
+	string "Wine version"
+	default "11.0"
+
+endif

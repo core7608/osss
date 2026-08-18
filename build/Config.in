@@ -1,10 +1,10 @@
 # Aura OS — Buildroot external-tree configuration menu
-#
-# Stage 1 shipped no packages; aura-init (stage 2) is the first. Further
-# packages land as aura-shell, aura-exec, and the system apps (stages 3-5).
-
 source "$BR2_EXTERNAL_AURAOS_PATH/package/aura-init/Config.in"
-# source "$BR2_EXTERNAL_AURAOS_PATH/package/aura-shell/Config.in"
-# source "$BR2_EXTERNAL_AURAOS_PATH/package/aura-exec/Config.in"
-# source "$BR2_EXTERNAL_AURAOS_PATH/package/aura-wine/Config.in"
-# source "$BR2_EXTERNAL_AURAOS_PATH/package/aura-system-apps/Config.in"
+source "$BR2_EXTERNAL_AURAOS_PATH/package/aura-wlroots/Config.in"
+source "$BR2_EXTERNAL_AURAOS_PATH/package/aura-shell/Config.in"
+source "$BR2_EXTERNAL_AURAOS_PATH/package/aura-systemd-boot/Config.in"
+source "$BR2_EXTERNAL_AURAOS_PATH/package/aura-exec/Config.in"
+source "$BR2_EXTERNAL_AURAOS_PATH/package/aura-wine/Config.in"
+source "$BR2_EXTERNAL_AURAOS_PATH/package/aura-dxvk/Config.in"
+source "$BR2_EXTERNAL_AURAOS_PATH/package/aura-vkd3d-proton/Config.in"
+source "$BR2_EXTERNAL_AURAOS_PATH/package/aura-system-apps/Config.in"
