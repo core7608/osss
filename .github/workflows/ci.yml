@@ -57,9 +57,12 @@ jobs:
         run: |
           cd compat-layer && cargo test
 
-      - name: system apps suite
+      - name: system apps suite (14 apps + assistant + l10n)
         run: |
           cd system-apps && make clean && make test && make all
+          ./bin/aura-assistant "hello" | grep -q Aura
+          ./bin/aura-assistant --wav "hello" /tmp/aura-tts.wav
+          test -s /tmp/aura-tts.wav && echo "offline TTS OK"
 
       - name: aura-splash
         run: |
@@ -71,7 +74,14 @@ jobs:
   build-iso:
     runs-on: ubuntu-latest
     if: github.event_name != 'pull_request' || github.event.inputs.build_iso != 'false'
-    timeout-minutes: 180
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        variant:
+          - { name: x86_64, defconfig: auraos_defconfig, profile: desktop }
+          - { name: aarch64, defconfig: auraos_aarch64_defconfig, profile: arm }
+          - { name: legacy-x86, defconfig: auraos_legacy_defconfig, profile: legacy }
     steps:
       - uses: actions/checkout@v4
 
@@ -80,7 +90,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq build-essential bison flex gettext \
             rsync cpio python3 unzip bc wget file curl mtools genimage \
-            xorriso dosfstools qemu-utils
+            xorriso dosfstools qemu-utils espeak-ng
 
       - name: Cache buildroot downloads + ccache
         uses: actions/cache@v4
@@ -88,25 +98,43 @@ jobs:
           path: |
             build/buildroot/dl
             ~/.cache/ccache
-          key: auraos-buildroot-${{ hashFiles('build/configs/auraos_defconfig') }}
+          key: auraos-buildroot-${{ matrix.variant.name }}-${{ hashFiles(format('build/configs/{0}', matrix.variant.defconfig)) }}
 
       - name: Fetch pinned Buildroot
         run: cd build && make buildroot-download
 
-      - name: Configure (stage-6 defconfig)
-        run: cd build && make auraos_defconfig
+      - name: Configure
+        run: cd build && make ${{ matrix.variant.defconfig }}
+
+      - name: Pre-download the essential app installers (checksummed)
+        run: |
+          mkdir -p build/output/essentials
+          while IFS= read -r line; do
+            url=$(printf '%s' "$line" | cut -d' ' -f1)
+            name=$(printf '%s' "$line" | cut -d' ' -f2)
+            curl -fL "$url" -o "build/output/essentials/$name"
+            sha256sum "build/output/essentials/$name" | tee -a build/output/essentials/SHA256SUMS
+          done < build/support/essentials-manifest.txt
 
       - name: Build the image
         run: cd build && make -j$(nproc)
 
+      - name: Inject (languages + assistant + essentials + profile)
+        run: |
+          sh build/board/auraos/inject.sh build/output/target ${{ matrix.variant.profile }}
+          # the injected rootfs must be re-assembled into the image
+          cd build && make
+          cp build/output/essentials/* build/output/images/ 2>/dev/null || true
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: auraos-images
+          name: auraos-images-${{ matrix.variant.name }}
           path: |
             build/output/images/auraos.img
             build/output/images/rootfs.iso9660
             build/output/images/SHA256SUMS
+            build/output/images/*.exe
           if-no-files-found: error
 
   # ------------------------------------------------------------------
@@ -119,7 +147,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: auraos-images
+          name: auraos-images-x86_64
           path: images
       - name: Install QEMU
         run: sudo apt-get install -y -qq qemu-system-x86
@@ -144,8 +172,16 @@ jobs:
           fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
-          name: auraos-images
-          path: images
+          name: auraos-images-x86_64
+          path: images/x86_64
+      - uses: actions/download-artifact@v4
+        with:
+          name: auraos-images-aarch64
+          path: images/aarch64
+      - uses: actions/download-artifact@v4
+        with:
+          name: auraos-images-legacy-x86
+          path: images/legacy-x86
 
       - name: SBOM + corresponding sources
         run: |
