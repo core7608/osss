@@ -5,7 +5,7 @@ from one configuration. Landing order follows the roadmap:
 
 | Package | Stage | Description |
 |---|---|---|
-| `aura-init` | 2 | Custom init (C, musl-static, PID 1): parallel service startup, silent boot, crash supervision, `.aura-crash` dumps |
+| `aura-init` | 2 ✅ | Custom init (C, statically linked, PID 1): parallel service startup, silent boot, crash supervision, `.aura-crash` dumps — shipped |
 | `aura-shell` | 3 | The smithay Wayland compositor + shell clients (menu bar, Dock, Overview, search UI) |
 | `aura-exec` | 4 | Windows-file launcher shim (Rust): `.exe`/`.msi`/`.bat` → sandboxed Wine, no visible Wine UI |
 | `aura-wine` | 4 | Wine 11.x built from unmodified source into the hidden `/usr/lib/aura/.compat/` tree, plus DXVK/VKD3D |

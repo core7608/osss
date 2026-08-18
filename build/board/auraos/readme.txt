@@ -17,15 +17,17 @@
 | `auraos-kernel` | bzImage (Linux 6.18.x, LOCALVERSION=-auraos) |
 | `SHA256SUMS` | checksums |
 
-## Boot flow (stage 1)
+## Boot flow (stage 2)
 
 QEMU loads the kernel directly (see `support/scripts/run-qemu.sh`); there is
 no bootloader yet. The kernel cmdline pins `console=ttyS0 quiet` so all
 kernel text goes to serial, and the framebuffer console uses deferred
-takeover so the display never lights up. busybox init runs the silent
-rcS/rcK scripts from `rootfs-overlay/`; `aura-init` replaces it in stage 2,
-and systemd-boot with the custom Aura splash arrives with the UEFI image in
-stages 3/6.
+takeover so the display never lights up. **aura-init** (init/) is PID 1:
+it mounts the filesystems, then starts services in dependency waves —
+device (mdev), console (serial getty), session (aura-shell, once it
+exists). The display stays black until the compositor renders the login
+screen; systemd-boot with the custom Aura splash arrives with the UEFI
+image in stages 3/6.
 
 ## Files
 

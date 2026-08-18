@@ -1,0 +1,14 @@
+config BR2_PACKAGE_AURA_INIT
+	bool "aura-init"
+	depends on BR2_INIT_NONE
+	help
+	  The Aura OS init system: a custom PID 1 written in C and
+	  statically linked. No systemd, no OpenRC, no busybox-init.
+	  Boots the machine silently (serial-console-only kernel text,
+	  black display), starts services in dependency waves with
+	  readiness contracts, supervises them with restart backoff,
+	  records failures as .aura-crash, and hands the seat to the
+	  aura-shell compositor — the login screen. There is no display
+	  manager.
+
+	  https://github.com/aura-os/aura-os/tree/main/init

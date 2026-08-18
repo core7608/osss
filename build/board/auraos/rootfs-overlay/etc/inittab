@@ -1,9 +1,0 @@
-# Aura OS — stage-1 init table (busybox init).
-#
-# No getty on tty1: the display must remain a clean black screen until the
-# compositor arrives. Debug access is serial-only (ttyS0). aura-init
-# replaces busybox init entirely in stage 2.
-::sysinit:/etc/init.d/rcS
-::shutdown:/etc/init.d/rcK
-::restart:/sbin/init
-ttyS0::respawn:-/sbin/getty -L ttyS0 115200 vt100

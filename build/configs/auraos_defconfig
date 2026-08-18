@@ -30,13 +30,16 @@ BR2_LINUX_KERNEL_NEEDS_HOST_LIBELF=y
 # ---------------------------------------------------------------------------
 # Init & identity
 # ---------------------------------------------------------------------------
-BR2_INIT_BUSYBOX=y
+# Custom PID 1: init/aura-init (see build/package/aura-init). No busybox
+# init, no systemd, no display manager — aura-init spawns the serial debug
+# console and (from stage 3) the aura-shell compositor as the login screen.
+BR2_INIT_NONE=y
+BR2_PACKAGE_AURA_INIT=y
+# The serial console is owned by aura-init (console.service); disable the
+# generic getty integration entirely.
+# BR2_TARGET_GENERIC_GETTY is not set
 BR2_TARGET_GENERIC_HOSTNAME="auraos"
 BR2_TARGET_GENERIC_ISSUE=""
-# Debug console only on the serial port — the display stays black.
-BR2_TARGET_GENERIC_GETTY_PORT="ttyS0"
-BR2_TARGET_GENERIC_GETTY_BAUDRATE_115200=y
-BR2_TARGET_GENERIC_GETTY_TERM="vt100"
 
 # ---------------------------------------------------------------------------
 # Target filesystem
@@ -44,7 +47,9 @@ BR2_TARGET_GENERIC_GETTY_TERM="vt100"
 BR2_ROOTFS_OVERLAY="board/auraos/rootfs-overlay"
 BR2_ROOTFS_POST_BUILD_SCRIPT="board/auraos/post-build.sh"
 BR2_ROOTFS_POST_IMAGE_SCRIPT="board/auraos/post-image.sh"
-BR2_ROOTFS_DEVICE_CREATION_DYNAMIC_EUDEV=y
+# mdev (stage 2): foreground device manager supervised by aura-init;
+# udev returns in stage 3 when logind and NetworkManager arrive.
+BR2_ROOTFS_DEVICE_CREATION_DYNAMIC_MDEV=y
 
 BR2_TARGET_ROOTFS_EXT2=y
 BR2_TARGET_ROOTFS_EXT2_4=y
@@ -52,10 +57,9 @@ BR2_TARGET_ROOTFS_EXT2_SIZE="1024M"
 BR2_TARGET_ROOTFS_EXT2_LABEL="auraos"
 
 # ---------------------------------------------------------------------------
-# Packages (stage 1: just enough to prove the base)
+# Packages (stage 2: the custom init system replaces busybox init)
 # ---------------------------------------------------------------------------
 BR2_PACKAGE_BUSYBOX=y
-BR2_PACKAGE_EUDEV=y
 
 # ---------------------------------------------------------------------------
 # Build hygiene
