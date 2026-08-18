@@ -1,0 +1,28 @@
+Aura OS
+=======
+
+Aura OS is an original desktop operating system assembled from the Linux kernel
+(6.18.x LTS), a custom userspace built with Buildroot, and original Aura OS
+components (aura-init, the aura-shell Wayland compositor, system apps, and the
+Windows compatibility layer). Project code is licensed GPL-3.0-or-later; see
+LICENSE.
+
+Aura OS is built on the Linux kernel and other free software:
+
+- Linux kernel — GPL-2.0-only (used with a custom configuration and
+  LOCALVERSION; source published with every release)
+- Buildroot and busybox — GPL-2.0-or-later
+- Wine — LGPL-2.1-or-later
+- VKD3D-Proton — LGPL-2.1-or-later
+- smithay and Rust ecosystem crates — MIT and other permissive licenses
+- Inter and IBM Plex fonts — SIL Open Font License 1.1
+- DXVK — zlib
+
+Complete component inventory, license texts, and the GPL source-offer and
+compliance procedure are documented in docs/LEGAL.md and in the per-release
+software bill of materials (SBOM).
+
+Apple, macOS, and related marks are trademarks of Apple Inc. Aura OS is not
+affiliated with or endorsed by Apple Inc. The Aura OS interface is an original
+implementation inspired by modern macOS design; no Apple code, assets, icons,
+or fonts are included.
