@@ -1,0 +1,4 @@
+# depends on b and c => wave 3
+name = d
+command = /bin/true
+after = b c

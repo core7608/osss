@@ -1,0 +1,7 @@
+# Device manager (stage 2: mdev; udev returns in stage 3 when logind and
+# NetworkManager arrive).
+name = device
+command = /sbin/mdev
+args = -df
+restart = always
+type = simple

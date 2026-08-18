@@ -1,0 +1,7 @@
+# Debug console on the serial port only. The display (tty1) has no getty:
+# it stays black until the compositor renders the login screen.
+name = console
+command = /sbin/getty
+args = -L ttyS0 115200 vt100
+restart = always
+type = simple

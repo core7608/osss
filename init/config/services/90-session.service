@@ -1,0 +1,14 @@
+# The desktop session: the aura-shell Wayland compositor.
+#
+# The compositor IS the login screen — there is no display manager anywhere
+# in Aura OS (docs/ARCHITECTURE.md §4.6). Optional for now: until aura-shell
+# is installed (stage 3), the session is skipped and boot completes with the
+# serial console only. Once /usr/bin/aura-shell exists, power-on lands
+# directly on the macOS-style login screen.
+name = session
+command = /usr/bin/aura-shell
+after = device
+requires = device
+restart = always
+optional = yes
+type = simple

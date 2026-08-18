@@ -1,0 +1,4 @@
+# parallel with b
+name = c
+command = /bin/true
+after = a

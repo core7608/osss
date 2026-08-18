@@ -1,0 +1,3 @@
+# Aura OS — aura-init: unit-test fixture services (dry-run).
+name = a
+command = /bin/true
