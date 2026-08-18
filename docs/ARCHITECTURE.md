@@ -113,7 +113,7 @@ seccomp-confined, and deliberately boring:
 | Firmware (UEFI) | ≤ 2.0 s | out of our control; documented baseline |
 | systemd-boot | ≤ 0.3 s | silent, single entry |
 | Kernel + initramfs | ≤ 1.5 s | trimmed config, gzip/xz initramfs, no module probing beyond needs |
-| aura-init stages 0–1 | ≤ 1.5 s | parallel startup, musl statics, zram early |
+| aura-init stages 0–1 | ≤ 1.5 s | parallel startup, static binaries, zram early |
 | Compositor to login screen | ≤ 2.5 s | precompiled shaders, cached fonts, deferred services |
 | **Total to interactive login** | **≤ 8 s** | `aura-bootchart` enforces this in CI |
 

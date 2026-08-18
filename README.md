@@ -44,7 +44,7 @@ Aura OS is built on three non-negotiable foundations:
 |---|---|
 | **Kernel** | [Linux](https://kernel.org) — latest LTS series (**6.18.x**), built with a custom desktop-tuned `.config` and a custom `LOCALVERSION`, so the system identifies itself as Aura OS. We do not reinvent a kernel. |
 | **Userspace base** | [Buildroot](https://buildroot.org) (**2026.05.x stable**) assembles a custom, minimal distribution — *not* a fork of any existing desktop distro. Every package is chosen by us. |
-| **Init** | `aura-init` — a small, fast, custom init written in C (static musl), with no systemd, no GRUB text, no login manager. It owns the boot experience from the first frame. |
+| **Init** | `aura-init` — a small, fast, custom init written in C (statically linked), with no systemd, no GRUB text, no login manager. It owns the boot experience from the first frame. |
 | **Display server** | `aura-shell` — a Wayland compositor written from scratch in Rust on smithay. This is the technical heart of the project. |
 
 On top of those foundations sit the product layers: a macOS-inspired shell (menu bar,
@@ -194,7 +194,7 @@ wherever possible. Current status:
 |---|-------|-------------|--------|
 | 0 | **Foundation** | Repo, docs, legal framework | ✅ done |
 | 1 | **Base system** | Buildroot image boots to an empty black screen (proves the base) | ✅ done — configs in `build/`; gate verified by CI on a build host |
-| 2 | **Init** | `aura-init` boots the machine directly into the compositor; macOS-style login screen replaces any login manager | ⏳ next |
+| 2 | **Init** | `aura-init` boots the machine directly into the compositor; macOS-style login screen replaces any login manager | ✅ done — `init/` built & unit-tested; boot-gate verification runs on a build host |
 | 3 | **Compositor** | Incrementally: background + menu bar → window management → Dock → blur/shadows/magnification | ⏳ |
 | 4 | **Compat layer** | Wine built from source; `aura-exec` launches a real `.exe` (first target: Notepad++) whose window integrates with the compositor | ⏳ |
 | 5 | **System apps** | Files and Settings in the same visual language | ⏳ |
@@ -231,7 +231,7 @@ wherever possible. Current status:
 | DXVK / VKD3D | latest release | DirectX 9–11 / 12 → Vulkan |
 | Inter / IBM Plex | latest release | Open UI fonts (SIL OFL 1.1) — never SF Pro |
 | Rust | stable | compositor, shim, system apps |
-| C (musl) | — | `aura-init`: small, static, auditable |
+| C (static) | — | `aura-init`: small, statically linked, auditable |
 
 ---
 
@@ -242,7 +242,7 @@ Full instructions live in [docs/BUILD.md](docs/BUILD.md). The short version:
 ```sh
 git clone https://github.com/<your-org>/aura-os.git && cd aura-os
 cd build && make buildroot-download   # fetch pinned Buildroot 2026.05.1
-make auraos_defconfig                 # stage-1 configuration
+make auraos_defconfig                 # stage-2 configuration
 make                                  # ~30-60 min first run
 make run-qemu                         # smoke test: expect a black screen
 ```

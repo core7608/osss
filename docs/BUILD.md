@@ -1,9 +1,11 @@
 # Aura OS — Build Guide
 
-Status: **Stage 1 landed.** The Buildroot external tree in `build/` assembles a
-minimal Aura OS system that boots to a completely black screen — no bootloader
-text, no kernel messages on the display, no Buildroot banner — with a debug
-shell on the serial console. Stages 2+ extend this tree per the roadmap in
+Status: **Stage 2 landed.** The Buildroot external tree in `build/` assembles
+a minimal Aura OS system that boots to a completely black screen — no
+bootloader text, no kernel messages on the display, no Buildroot banner —
+with **aura-init** (custom PID 1, `init/`) starting services in dependency
+waves: device (mdev), console (serial debug shell), and the session
+compositor (once it exists). Stages 3+ extend this tree per the roadmap in
 [README.md](../README.md).
 
 ---
@@ -25,6 +27,9 @@ shell on the serial console. Stages 2+ extend this tree per the roadmap in
   consistency.
 - **Kernel headers 6.18** — must be ≥ the kernel version, or Buildroot's
   header check fails the build.
+- `aura-init` (stage 2) is built against the same sysroot and **statically
+  linked** (glibc-static; a musl-static variant is possible with a future
+  toolchain profile) — no dynamic loader is needed in early boot.
 - Rust components (`aura-shell`, `aura-exec`, system apps) are built by
   Buildroot's rust package against the same sysroot (Stage 3+).
 
@@ -42,9 +47,11 @@ build/
 │   ├── rootfs-overlay/               # inittab, fstab, rcS/rcK (silent boot)
 │   ├── post-build.sh                 # identity enforcement, banner stripping
 │   ├── post-image.sh                 # test artifacts + checksums
-│   └── readme.txt                    # stage-1 gate description
-├── package/                          # aura-init, aura-shell, aura-exec, …
-│                                     #   aura-wine, aura-system-apps (Stages 2–4)
+│   └── readme.txt                    # stage gates description
+├── package/
+│   └── aura-init/                    # shipped: Config.in + aura-init.mk
+│                                     # aura-shell, aura-exec, aura-wine,
+│                                     # aura-system-apps land in Stages 3–4
 └── support/scripts/run-qemu.sh       # smoke test: black-screen gate
 ```
 
@@ -73,14 +80,14 @@ with systemd-boot and the custom Aura splash arrives with the compositor
 (Stages 3/6), along with `sources.tar.xz` and `legal-info/` for the GPL
 compliance package (see [LEGAL.md](LEGAL.md) §3).
 
-## 5. Testing — the Stage 1 gate
+## 5. Testing — the stage gates
 
 ```sh
 make run-qemu              # QEMU window = black screen; serial console on stdio
 make run-qemu --serial     # headless, serial-only (for CI)
 ```
 
-The Stage 1 gate passes when:
+### Stage 1 gate (base system)
 
 1. the guest's display shows **nothing but black** from first frame onward —
    no bootloader text, no kernel messages, no Buildroot banner;
@@ -89,6 +96,17 @@ The Stage 1 gate passes when:
 3. `cat /etc/os-release` inside the guest identifies the system as
    **Aura OS** (stage-1 identity already enforced);
 4. `uname -r` reports `6.18.x-auraos`.
+
+### Stage 2 gate (aura-init as PID 1)
+
+1. the boot log (`/run/aura/log/init.log`) shows the dependency waves —
+   device, console, session (skipped until aura-shell exists) — and
+   "boot completed cleanly";
+2. `ps -p 1` is `/sbin/aura-init` (busybox init is gone);
+3. killing a supervised service produces a `.aura-crash` record in
+   `/run/aura/crash` and the service is restarted per its policy;
+4. the serial shell still works; poweroff/reboot go through aura-init's
+   clean shutdown path.
 
 Later gates (login screen in zero text, Notepad++ via the shim, UEFI install)
 are defined in [README.md](../README.md) and enforced by
