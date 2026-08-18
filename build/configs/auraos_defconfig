@@ -1,67 +1,67 @@
-# Aura OS — stage-1 defconfig
-#
-# Minimal bootable system. The stage-1 gate: boots to a completely black
-# screen (no bootloader text, no kernel messages on the display, no Buildroot
-# banner) with a debug shell on the serial console. aura-init replaces
-# busybox init in stage 2; the compositor arrives in stage 3.
-
-# ---------------------------------------------------------------------------
-# Architecture & toolchain
-# ---------------------------------------------------------------------------
+# Aura OS — stage-6/7 defconfig: the complete desktop image.
 BR2_x86_64=y
 BR2_TOOLCHAIN_BUILDROOT_GLIBC=y
 BR2_TOOLCHAIN_BUILDROOT_CXX=y
-# Headers must be >= the kernel version (Buildroot's header check enforces
-# this); 6.18 matches the pinned kernel. If your Buildroot release lacks this
-# choice, select the highest 6.18+ series it offers.
 BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_6_18=y
 
-# ---------------------------------------------------------------------------
-# Kernel — Linux 6.18.x LTS, arch default config + Aura fragment
-# ---------------------------------------------------------------------------
+# Kernel — Linux 6.18.x LTS
 BR2_LINUX_KERNEL=y
 BR2_LINUX_KERNEL_CUSTOM_VERSION=y
 BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="6.18.44"
 BR2_LINUX_KERNEL_USE_ARCH_DEFAULT_CONFIG=y
 BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="board/auraos/kernel.config.fragment"
-# x86_64_defconfig enables ORC unwinder -> objtool needs host libelf
 BR2_LINUX_KERNEL_NEEDS_HOST_LIBELF=y
 
-# ---------------------------------------------------------------------------
 # Init & identity
-# ---------------------------------------------------------------------------
-# Custom PID 1: init/aura-init (see build/package/aura-init). No busybox
-# init, no systemd, no display manager — aura-init spawns the serial debug
-# console and (from stage 3) the aura-shell compositor as the login screen.
 BR2_INIT_NONE=y
 BR2_PACKAGE_AURA_INIT=y
-# The serial console is owned by aura-init (console.service); disable the
-# generic getty integration entirely.
 # BR2_TARGET_GENERIC_GETTY is not set
 BR2_TARGET_GENERIC_HOSTNAME="auraos"
 BR2_TARGET_GENERIC_ISSUE=""
 
-# ---------------------------------------------------------------------------
-# Target filesystem
-# ---------------------------------------------------------------------------
+# Filesystem
 BR2_ROOTFS_OVERLAY="board/auraos/rootfs-overlay"
 BR2_ROOTFS_POST_BUILD_SCRIPT="board/auraos/post-build.sh"
 BR2_ROOTFS_POST_IMAGE_SCRIPT="board/auraos/post-image.sh"
-# mdev (stage 2): foreground device manager supervised by aura-init;
-# udev returns in stage 3 when logind and NetworkManager arrive.
-BR2_ROOTFS_DEVICE_CREATION_DYNAMIC_MDEV=y
-
+BR2_ROOTFS_DEVICE_CREATION_DYNAMIC_EUDEV=y
 BR2_TARGET_ROOTFS_EXT2=y
 BR2_TARGET_ROOTFS_EXT2_4=y
-BR2_TARGET_ROOTFS_EXT2_SIZE="1024M"
+BR2_TARGET_ROOTFS_EXT2_SIZE="3072M"
 BR2_TARGET_ROOTFS_EXT2_LABEL="auraos"
 
-# ---------------------------------------------------------------------------
-# Packages (stage 2: the custom init system replaces busybox init)
-# ---------------------------------------------------------------------------
+# Bootloader + live ISO
+BR2_PACKAGE_AURA_SYSTEMD_BOOT=y
+BR2_TARGET_ROOTFS_ISO9660=y
+BR2_TARGET_ROOTFS_ISO9660_GRUB2=y
+BR2_TARGET_ROOTFS_ISO9660_HYBRID=y
+BR2_TARGET_ROOTFS_ISO9660_LABEL="AURAOS"
+BR2_TARGET_ROOTFS_ISO9660_BOOT_MENU="board/auraos/boot/grub/grub.cfg"
+BR2_TARGET_ROOTFS_ISO9660_EFI=y
+
+# Display stack
+BR2_PACKAGE_MESA3D=y
+BR2_PACKAGE_MESA3D_OPENGL_EGL=y
+BR2_PACKAGE_MESA3D_OPENGL_ES=y
+BR2_PACKAGE_MESA3D_VULKAN_DRIVER=y
+BR2_PACKAGE_MESA3D_DRI_DRIVER_SWRAST=y
+BR2_PACKAGE_LIBDRM=y
+BR2_PACKAGE_LIBINPUT=y
+BR2_PACKAGE_LIBXKBCOMMON=y
+BR2_PACKAGE_PIXMAN=y
+BR2_PACKAGE_WAYLAND=y
+BR2_PACKAGE_WAYLAND_PROTOCOLS=y
+BR2_PACKAGE_AURA_WLROOTS=y
+BR2_PACKAGE_AURA_SHELL=y
+
+# Windows compatibility layer (hidden)
+BR2_PACKAGE_AURA_EXEC=y
+BR2_PACKAGE_AURA_WINE=y
+BR2_PACKAGE_AURA_WINE_VERSION="11.0"
+BR2_PACKAGE_AURA_DXVK=y
+BR2_PACKAGE_AURA_VKD3D_PROTON=y
+
+# System apps
+BR2_PACKAGE_AURA_SYSTEM_APPS=y
 BR2_PACKAGE_BUSYBOX=y
 
-# ---------------------------------------------------------------------------
-# Build hygiene
-# ---------------------------------------------------------------------------
 BR2_REPRODUCIBLE=y
