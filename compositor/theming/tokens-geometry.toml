@@ -1,0 +1,36 @@
+# Aura OS design tokens — geometry, motion, and scales (appearance-agnostic)
+
+[bar]
+height   = 28
+blur     = 24          # design target (v1: alpha translucency; see README)
+
+[window]
+corner-radius       = 12
+shadow-radius       = 40
+shadow-offset-y     = 8
+shadow-alpha        = 0.24
+titlebar-height     = 32
+traffic-diameter    = 12
+traffic-gap         = 8
+traffic-margin-left = 12
+
+[dock]
+icon-size      = 48
+magnification  = 1.6
+neighbor-range = 96
+gap            = 8
+bottom-margin  = 8
+tile-radius    = 10
+indicator-size = 4
+
+[motion]
+fast-ms   = 150
+normal-ms = 300
+slow-ms   = 450
+
+[type]
+display  = 34
+title    = 22
+headline = 16
+body     = 13
+caption  = 11

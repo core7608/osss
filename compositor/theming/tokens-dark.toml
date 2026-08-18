@@ -1,0 +1,20 @@
+# Aura OS design tokens — dark mode
+
+[colors.dark]
+background          = "#1E1E20"
+surface             = "#2C2C2E"
+surface-translucent = "#2C2C2EB8"
+sidebar-translucent = "#28282AB8"
+text-primary        = "#F5F5F7"
+text-secondary      = "#98989D"
+text-on-accent      = "#FFFFFF"
+separator           = "#FFFFFF1A"
+control             = "#3A3A3C"
+control-active      = "#48484A"
+accent              = "#0A84FF"
+red                 = "#FF5F57"
+yellow              = "#FEBC2E"
+green               = "#28C840"
+shadow              = "#00000066"
+overlay             = "#1D1D1FCC"
+dock-icon           = "#E8E8ED"

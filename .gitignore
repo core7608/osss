@@ -54,3 +54,6 @@ Thumbs.db
 # Crash dumps and coredumps
 core
 *.aura-crash
+compositor/bin/
+system-apps/bin/
+*.ppm
