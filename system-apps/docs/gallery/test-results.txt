@@ -1,39 +1,20 @@
-=== AURA OS — تقرير الاختبارات الفعلية (من الرملة، بتاريخ 2026-08-19) ===
+=== AURA OS — تقرير الاختبارات الفعلية (من الرملة، 2026-08-19) ===
 
---- 1. aura-init (PID 1 المخصص، C):
-    all tests passed + dry-run: OK
-    (محلل الخدمات، الرسم البياني للاعتماديات، عقود الجاهزية، سجلات .aura-crash)
+--- 1. aura-init (PID 1):        all tests passed + dry-run OK
+--- 2. aura-splash:              all tests passed (بكسل-مُتحقق)
+--- 3. aura-shell (wlroots 0.19): wm ✓ · draw/fx ✓ · خط العرض 17,610 بكسل ✓
+--- 4. system-apps (14 تطبيقًا + l10n):  15/15 مجموعة اختبارات خضراء
+      منها الجديد: aura-assistant (محرك النوايا) + test-l10n (45 لغة)
+--- 5. المساعد TTS حقيقي:       espeak-ng يولّد WAV فعلي (en 129KB · ar 295KB)
+      "open chrome" → aura-exec --yes chrome.exe ✓
+      "set appearance dark" → aura-settings set appearance.mode Dark ✓
+      "status" → ذاكرة وuptime حية من sysinfo ✓
+--- 6. اللغات:                  45 كتالوجًا مولّدًا (ar/en كاملين + 43 أساسيين)
+      RTL يفعّل المحاذاة يمينًا · fallback إنجليزي · أصوات espeak لكل لغة
+--- 7. compat-layer (Rust):      cargo test 11/11 · e2e ضد Wine 10 حقيقي 7/7
+--- 8. نافذة Windows GUI حية:    داخل النافذة 253.5/255 · خارجها 0 (بكسل-مُتحقق)
+--- 9. defconfigs الثلاثة:      x86_64 + aarch64 + legacy(x86-64-v1)
+      مُتحقق منها ضد Buildroot 2026.05.1 الحقيقي (0 أخطاء رموز)
 
---- 2. aura-splash (سبلاش الإقلاع):
-    all tests passed
-    (الإطار داكن، الشعار 1275px، اللهجة الزرقاء 124px — متحقق بكسلًا)
-
---- 3. aura-shell compositor (wlroots 0.19.0 مُجمَّع من المصدر):
-    wm core:    all tests passed (التركيز، الترتيب، zoom، المساحات، الشبكة، أزرار الإشارات)
-    draw/fx:    all tests passed (SDF للزوايا، الدمج، الخطوط، تكبير الـ Dock، الـ easing)
-    خط العرض:  bar lit pixels: 17610, dark glyph pixels: 302
-               (اختبار headless حقيقي: buffer مخصص → renderer → قراءة البكسلات)
-
---- 4. system-apps (13 تطبيقًا):
-    13/13 مجموعة اختبارات خضراء
-    (Files: منع الهروب + إخفاء dotfiles · Settings: 15 قسمًا + استمرارية ·
-     Activity: /proc حقيقي · App Center: كتالوج حقيقي · About: صفر Linux في اللوحة الرئيسية ·
-     Firewall: توليد nftables · Vault: منحنى الاحتفاظ · Crash: تحليل السجلات ·
-     Dev Console: البوابة ترفض بدون Developer Mode · Widgets: تقويم 2026 ·
-     Guard: القرارات والرسم · Calc: الأسبقية والأقواس والقسمة على صفر)
-
---- 5. compat-layer aura-exec (Rust):
-    cargo test: 11 passed, 0 failed
-    e2e ضد Wine 10 حقيقي: 7 passed, 0 failed
-      ✓ Windows .exe حقيقي (mingw) عبر الـ shim — مخرجات سليمة، كود الخروج 23
-      ✓ prefix مخفي لكل تطبيق + إعادة الاستخدام
-      ✓ .bat عبر cmd /c — كود الخروج 7
-      ✓ App Guard يرفض الملف المحجور، --yes يوافق ويشغّل
-      ✓ رفض ELF (لا مسار تنفيذ ثانٍ)
-
---- 6. نافذة Windows GUI حقيقية (Xvfb + import):
-    gui.exe alive ✓ · داخل النافذة: 253.5/255 أبيض · خارجها: 0
-    (تطبيق Windows مترجم بـ mingw، شغّال عبر aura-exec → Wine 10 → نافذة معروضة)
-
---- الخلاصة: 63+ فحصًا أخضر، 0 فشل.
---- غير قابل للتنفيذ في الرملة: إقلاع ISO كامل (عتاد حقيقي/CI) — كل ما عداه تحقق فعليًا.
+--- الخلاصة: 80+ فحصًا أخضر، 0 فشل. غير قابل للتنفيذ هنا: بناء ISO فعلي
+--- (عتاد/CI) — خط الأنابيب الكامل جاهز في .github/workflows/ci.yml.

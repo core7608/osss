@@ -159,6 +159,14 @@ the demo composite is pixel-verified. Buildroot packaging lives in
 
 ## 4e. ISO assembly and CI (stages 6-7)
 
+Three defconfigs: `auraos_defconfig` (x86_64), `auraos_aarch64_defconfig`,
+`auraos_legacy_defconfig` (x86-64-v1). After the rootfs build, CI runs
+`board/auraos/inject.sh <target> <profile>` — 45 language catalogs, the
+offline assistant config, pre-approved essentials (pre-downloaded from
+`build/support/essentials-manifest.txt`, checksummed) — then re-assembles
+the images. All three defconfigs were validated against Buildroot
+2026.05.1 (zero unknown symbols).
+
 The stage-6 defconfig (`build/configs/auraos_defconfig`) assembles the
 full image: aura-init + aura-shell + the compat layer + the 13-app
 suite, booted by systemd-boot with the Aura splash (built from

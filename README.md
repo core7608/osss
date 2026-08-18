@@ -43,7 +43,7 @@ Aura OS is built on three non-negotiable foundations:
 | Layer | Implementation |
 |---|---|
 | **Kernel** | [Linux](https://kernel.org) — latest LTS series (**6.18.x**), built with a custom desktop-tuned `.config` and a custom `LOCALVERSION`, so the system identifies itself as Aura OS. We do not reinvent a kernel. |
-| **Userspace base** | [Buildroot](https://buildroot.org) (**2026.05.x stable**) assembles a custom, minimal distribution — *not* a fork of any existing desktop distro. Every package is chosen by us. |
+| **Userspace base** | [Buildroot](https://buildroot.org) (**2026.05.x stable**) assembles a custom, minimal distribution — *not* a fork of any existing desktop distro. Three variants: x86_64, ARM64, legacy x86-64-v1. |
 | **Init** | `aura-init` — a small, fast, custom init written in C (statically linked), with no systemd, no GRUB text, no login manager. It owns the boot experience from the first frame. |
 | **Display server** | `aura-shell` — a Wayland compositor written from scratch in C on wlroots (the spec allows smithay or wlroots; see compositor/README.md for the rationale). This is the technical heart of the project. |
 
@@ -123,6 +123,15 @@ fully GPL-compliant while doing so).
 - **Power profiles** — Performance / Balanced / Battery Saver modes for laptops.
 - **Aura Vault** — Time-Machine-style automatic visual backups (btrfs snapshots,
   rsync fallback).
+- **Aura Assistant** — a Siri/Google-Assistant-style personal assistant that
+  runs **fully offline** (intent engine + espeak-ng TTS, verified real WAV
+  output in ar/en; optional vosk/whisper offline STT hooks). No cloud.
+- **45 languages** — lightweight l10n framework + catalogs (ar/en complete,
+  43 core sets), RTL support for Arabic/Urdu/Farsi/Hebrew, per-language
+  espeak voices; shipped at /usr/share/aura/i18n and injected into the ISO.
+- **Three build variants** — CI builds x86_64, ARM64 (aarch64), and a
+  legacy x86-64-v1 image for old hardware, each with the wide driver set
+  ("drivers like any distribution", as kernel modules).
 - **Aura Connect** — Handoff-style continuity with a mobile companion app:
   notifications and clipboard sync.
 - **`.aurapkg`** — a native Aura OS package format reserved for future native app
