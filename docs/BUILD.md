@@ -1,9 +1,10 @@
 # Aura OS — Build Guide
 
-Status: **foundation phase.** This document specifies the build pipeline and its
-invariants. The exact scripts land in `build/` during Stage 1 of the roadmap
-(see README) — the commands below are the contract those scripts will implement
-and that CI will enforce.
+Status: **Stage 1 landed.** The Buildroot external tree in `build/` assembles a
+minimal Aura OS system that boots to a completely black screen — no bootloader
+text, no kernel messages on the display, no Buildroot banner — with a debug
+shell on the serial console. Stages 2+ extend this tree per the roadmap in
+[README.md](../README.md).
 
 ---
 
@@ -13,88 +14,95 @@ and that CI will enforce.
 - ≥ 16 GB RAM, ≥ 60 GB free disk, 4+ cores
 - Packages: `git`, `make`, `gcc`, `g++`, `binutils`, `flex`, `bison`,
   `gettext`, `rsync`, `cpio`, `python3`, `unzip`, `bc`, `wget`, `file`,
-  `qemu-system-x86_64` (for smoke tests), Rust toolchain (for host-side tools)
-- 64-bit UEFI target machine or QEMU (OVMF) for testing
+  `curl`, `qemu-system-x86_64` (for smoke tests), Rust toolchain (from Stage 3)
+- 64-bit UEFI target machine or QEMU for testing
 
 ## 2. Toolchain strategy
 
-- **Buildroot external toolchain** (musl, glibc for the compat layer):
-  - `musl` static for `aura-init` and boot-critical binaries (small, auditable,
-    no early dynamic-linking failures)
-  - `glibc` for the session (Wine requires glibc; `aura-shell` links glibc)
+- **Buildroot internal toolchain**, glibc — selected at Stage 1 because the
+  session and the compat layer (Wine) require glibc. A musl-static
+  `aura-init` (Stage 2) is built against the same sysroot, guaranteeing ABI
+  consistency.
+- **Kernel headers 6.18** — must be ≥ the kernel version, or Buildroot's
+  header check fails the build.
 - Rust components (`aura-shell`, `aura-exec`, system apps) are built by
-  Buildroot's rust package against the same sysroot, guaranteeing ABI
-  consistency across the image.
+  Buildroot's rust package against the same sysroot (Stage 3+).
 
-## 3. Repo layout of `build/` (Buildroot external tree)
+## 3. Repository layout of `build/` (Buildroot external tree)
 
 ```
 build/
 ├── external.mk / external.desc       # BR2_EXTERNAL=auraos wiring
+├── Config.in                         # external-tree menu entry points
+├── Makefile                          # wrapper: fetches pinned Buildroot, forwards targets
 ├── configs/auraos_defconfig          # the one true configuration
 ├── board/auraos/
-│   ├── kernel.config.fragment        # merged into the 6.18 LTS .config
-│   ├── rootfs-overlay/               # /etc/os-release, fstab, identities, shims
-│   ├── post-build.sh                 # identity, associations, hidden .compat
-│   ├── post-image.sh                 # ISO + EFI image assembly, SBOM hook
-│   └── genimage.cfg
-├── package/aura-init/                # our init (C, musl)
-├── package/aura-shell/               # compositor + shell clients
-├── package/aura-exec/                # Windows-file launcher shim
-├── package/aura-wine/                # Wine 11 from source, into .compat
-├── package/aura-system-apps/         # Files, Settings, Activity, App Center…
-├── package/aura-fonts/               # Inter, IBM Plex (OFL)
-├── package/aura-icons/               # Lucide + original Aura artwork
-└── support/scripts/run-qemu.sh       # OVMF smoke test + bootchart capture
+│   ├── kernel.config.fragment        # -> ../../../kernel-config/auraos-x86_64.fragment
+│   ├── os-release                    # Aura OS identity for /etc/os-release
+│   ├── rootfs-overlay/               # inittab, fstab, rcS/rcK (silent boot)
+│   ├── post-build.sh                 # identity enforcement, banner stripping
+│   ├── post-image.sh                 # test artifacts + checksums
+│   └── readme.txt                    # stage-1 gate description
+├── package/                          # aura-init, aura-shell, aura-exec, …
+│                                     #   aura-wine, aura-system-apps (Stages 2–4)
+└── support/scripts/run-qemu.sh       # smoke test: black-screen gate
 ```
 
-Buildroot itself is fetched by `make` (pinned version + hash in
-`external.desc`/CI) — never vendored into git.
+Buildroot itself is fetched by the wrapper Makefile (pinned version + tarball
+URL) into `build/buildroot/` — never vendored into git.
 
 ## 4. Building
 
 ```sh
 cd build
-make BR2_EXTERNAL=$PWD -C buildroot auraos_defconfig   # one-time setup
-make BR2_EXTERNAL=$PWD -C buildroot                    # ~30–60 min first run
+make buildroot-download          # fetch pinned Buildroot 2026.05.1
+make auraos_defconfig            # load configs/auraos_defconfig
+make                             # ~30–60 min first run
 ```
 
 Outputs (in `build/output/images/`):
 
 | Artifact | Purpose |
 |---|---|
-| `auraos.iso` | installable/live ISO (UEFI) |
-| `auraos.img` | direct-to-disk image |
-| `sources.tar.xz` | corresponding source archive (GPL compliance, see LEGAL.md §3) |
-| `legal-info/` | per-package license manifest + texts |
-| `sbom.json` | software bill of materials |
+| `rootfs.ext4` | root filesystem (ext4, label `auraos`) |
+| `auraos-kernel` | the bzImage (Linux 6.18.x, `LOCALVERSION=-auraos`) |
+| `SHA256SUMS` | checksums of the artifacts |
 
-## 5. Testing
+No bootloader yet: Stage 1 boots the kernel directly in QEMU. The UEFI image
+with systemd-boot and the custom Aura splash arrives with the compositor
+(Stages 3/6), along with `sources.tar.xz` and `legal-info/` for the GPL
+compliance package (see [LEGAL.md](LEGAL.md) §3).
+
+## 5. Testing — the Stage 1 gate
 
 ```sh
-make run-qemu        # boots the ISO under QEMU/OVMF
+make run-qemu              # QEMU window = black screen; serial console on stdio
+make run-qemu --serial     # headless, serial-only (for CI)
 ```
 
-Stage gates enforced by `aura-bootchart` in CI:
+The Stage 1 gate passes when:
 
-1. **Stage 1 gate:** image boots; black screen; no visible Linux branding in
-   any frame; boot ≤ 10 s.
-2. **Stage 2 gate:** power-on → login screen (zero raw kernel text);
-   `uname -a` → Aura OS.
-3. **Stage 4 gate:** Notepad++ installs from App Center, launches sandboxed,
-   its window integrates (screenshot diff).
-4. **Stage 6 gate:** ISO installs to a fresh UEFI VM; Core Shield, App Guard,
-   multi-user, Aura Vault verified.
+1. the guest's display shows **nothing but black** from first frame onward —
+   no bootloader text, no kernel messages, no Buildroot banner;
+2. the serial console (ttyS0, 115200) yields a debug shell — proving the base
+   system actually booted;
+3. `cat /etc/os-release` inside the guest identifies the system as
+   **Aura OS** (stage-1 identity already enforced);
+4. `uname -r` reports `6.18.x-auraos`.
+
+Later gates (login screen in zero text, Notepad++ via the shim, UEFI install)
+are defined in [README.md](../README.md) and enforced by
+`aura-bootchart` in CI from Stage 7.
 
 ## 6. Image invariants (never regress)
 
-- `/etc/os-release`: Aura OS identity only (see ARCHITECTURE.md §7).
+- `/etc/os-release`: Aura OS identity only (see [ARCHITECTURE.md](ARCHITECTURE.md) §7).
 - `/usr/lib/aura/.compat/` exists, hidden, owned by the compat layer.
 - `.exe/.msi/.bat` → `aura-exec` associations registered via
-  shared-mime-info + desktop entries.
+  shared-mime-info + desktop entries (Stage 4).
 - No Terminal/package-manager entries in any menu; Dev Console gated.
-- Custom systemd-boot theme installed; no GRUB default branding.
-- SBOM + legal-info present in every published release.
+- Custom systemd-boot theme installed; no GRUB default branding (Stage 3+).
+- SBOM + legal-info present in every published release (Stage 6+).
 - No Apple assets/fonts anywhere in the image (CI lints for SF Pro names,
   Apple icon hashes, and trademark strings).
 
@@ -103,8 +111,3 @@ Stage gates enforced by `aura-bootchart` in CI:
 `.github/workflows/` (implemented at Stage 7): build → QEMU bootchart →
 compositor protocol tests → compat-layer smoke test → publish ISO + SBOM +
 sources as release artifacts.
-
----
-
-*This file will be replaced/extended by the concrete buildroot tree in Stage 1
-of the roadmap; the invariants above stay in force for all later stages.*

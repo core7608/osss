@@ -43,7 +43,7 @@ Aura OS is built on three non-negotiable foundations:
 | Layer | Implementation |
 |---|---|
 | **Kernel** | [Linux](https://kernel.org) — latest LTS series (**6.18.x**), built with a custom desktop-tuned `.config` and a custom `LOCALVERSION`, so the system identifies itself as Aura OS. We do not reinvent a kernel. |
-| **Userspace base** | [Buildroot](https://buildroot.org) (**2025.02.x LTS**) assembles a custom, minimal distribution — *not* a fork of any existing desktop distro. Every package is chosen by us. |
+| **Userspace base** | [Buildroot](https://buildroot.org) (**2026.05.x stable**) assembles a custom, minimal distribution — *not* a fork of any existing desktop distro. Every package is chosen by us. |
 | **Init** | `aura-init` — a small, fast, custom init written in C (static musl), with no systemd, no GRUB text, no login manager. It owns the boot experience from the first frame. |
 | **Display server** | `aura-shell` — a Wayland compositor written from scratch in Rust on smithay. This is the technical heart of the project. |
 
@@ -225,7 +225,7 @@ wherever possible. Current status:
 | Component | Version | Rationale |
 |---|---|---|
 | Linux kernel | **6.18.x LTS** | Latest long-term-supported series (supported to Dec 2028) |
-| Buildroot | **2025.02.x LTS** | Long-term-support line (supported to Mar 2028) |
+| Buildroot | **2026.05.x stable** | Official Linux 6.18 support (the 2025.02 LTS line predates the 6.18 kernel); we track Buildroot's next LTS when it lands |
 | Wine | **11.x stable** | Current stable line; WoW64 + NTSync; built from unmodified source |
 | smithay | latest release | MIT-licensed Wayland compositor framework (Rust) |
 | DXVK / VKD3D | latest release | DirectX 9–11 / 12 → Vulkan |
