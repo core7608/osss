@@ -27,17 +27,18 @@ BR2_TARGET_ROOTFS_EXT2_4=y
 BR2_TARGET_ROOTFS_EXT2_SIZE="3072M"
 BR2_TARGET_ROOTFS_EXT2_LABEL="auraos"
 
-# UEFI boot on ARM64: systemd-boot arm64 build + ISO assembly follow the
-# x86 path; the CI artifact for ARM64 is the raw disk + kernel for now.
-BR2_TARGET_ROOTFS_ISO9660=y
-BR2_TARGET_ROOTFS_ISO9660_GRUB2=y
-BR2_TARGET_ROOTFS_ISO9660_LABEL="AURAOS"
+# Boot: on AArch64 the ISO9660 target is not available (x86-only in
+# Buildroot) and aura-systemd-boot is x86_64-only, so the artifact is
+# the GPT disk image (auraos.img) + kernel assembled by post-image.sh,
+# as before. The dead ISO options that used to be silently dropped
+# here were removed.
 
 BR2_PACKAGE_MESA3D=y
 BR2_PACKAGE_MESA3D_OPENGL_EGL=y
 BR2_PACKAGE_MESA3D_OPENGL_ES=y
 BR2_PACKAGE_MESA3D_VULKAN_DRIVER=y
-BR2_PACKAGE_MESA3D_DRI_DRIVER_SWRAST=y
+# Software GL: swrast was removed upstream; softpipe is the successor.
+BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_SOFTPIPE=y
 BR2_PACKAGE_LIBDRM=y
 BR2_PACKAGE_LIBINPUT=y
 BR2_PACKAGE_LIBXKBCOMMON=y
@@ -47,6 +48,9 @@ BR2_PACKAGE_WAYLAND_PROTOCOLS=y
 BR2_PACKAGE_AURA_WLROOTS=y
 BR2_PACKAGE_AURA_SHELL=y
 
+# Wine builds with --with-x, so the X11 client libraries
+# (BR2_PACKAGE_XORG7 gate) are needed.
+BR2_PACKAGE_XORG7=y
 BR2_PACKAGE_AURA_EXEC=y
 BR2_PACKAGE_AURA_WINE=y
 BR2_PACKAGE_AURA_WINE_VERSION="11.0"

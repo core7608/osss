@@ -16,9 +16,9 @@ BR_DIR      := buildroot
 
 export BR2_EXTERNAL := $(abspath .)
 
-.DEFAULT_GOAL := help
+.DEFAULT_GOAL := all
 
-.PHONY: help FORCE buildroot-download run-qemu
+.PHONY: help all FORCE buildroot-download run-qemu
 
 help:
 	@printf 'Aura OS build wrapper (Buildroot %s external tree)\n\n' '$(BR_VERSION)'
@@ -28,6 +28,17 @@ help:
 	@printf '  make run-qemu             smoke test in QEMU (expect a black screen)\n'
 	@printf '  make run-qemu --serial    headless serial-only smoke test\n'
 	@printf '\nAll other targets are forwarded to Buildroot.\n'
+
+# Default goal: build the image (Buildroot's `world`), as documented above.
+all: $(BR_DIR)/.fetched
+	$(MAKE) -C $(BR_DIR) BR2_EXTERNAL=$(BR2_EXTERNAL) world
+
+# Never let GNU make try to "remake" this Makefile. Without this guard,
+# make's makefile-rebuild step matches the catch-all % rule below and
+# forwards a bogus `Makefile` target to Buildroot on EVERY invocation —
+# which also made every wrapper target (even `help` and `*defconfig`)
+# die on the legacy-config gate whenever buildroot/.config was stale.
+Makefile: ;
 
 $(BR_DIR)/.fetched:
 	@mkdir -p $(BR_DIR)

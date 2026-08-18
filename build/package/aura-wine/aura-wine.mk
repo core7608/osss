@@ -8,10 +8,10 @@ AURA_WINE_INSTALL_STAGING = NO
 AURA_WINE_DEPENDENCIES = \
 	host-bison host-flex host-gettext host-pkgconf \
 	freetype fontconfig libpng libxml2 zlib \
-	libx11 xlib_libXrender xlib_libXext xlib_libXfixes xlib_libXxf86vm \
+	xlib_libX11 xlib_libXrender xlib_libXext xlib_libXfixes xlib_libXxf86vm \
 	libxcb xcb-util \
 	wayland wayland-protocols \
-	mesa3d mesa3d-vulkan-driver
+	mesa3d
 
 AURA_WINE_CONF_OPTS = \
 	--prefix=/usr/lib/aura/.compat/runtimes/wine-$(AURA_WINE_VERSION) \

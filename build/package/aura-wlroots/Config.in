@@ -1,12 +1,17 @@
 config BR2_PACKAGE_AURA_WLROOTS
 	bool "aura-wlroots"
-	depends on BR2_PACKAGE_LIBDRM
-	depends on BR2_PACKAGE_LIBINPUT
-	depends on BR2_PACKAGE_LIBXKBCOMMON
-	depends on BR2_PACKAGE_PIXMAN
+	select BR2_PACKAGE_LIBDRM
+	select BR2_PACKAGE_LIBINPUT
+	select BR2_PACKAGE_LIBXKBCOMMON
+	select BR2_PACKAGE_PIXMAN
 	select BR2_PACKAGE_MESA3D
 	select BR2_PACKAGE_WAYLAND
 	select BR2_PACKAGE_WAYLAND_PROTOCOLS
 	help
 	  wlroots 0.19 (MIT), built from unmodified source with meson —
 	  the Wayland compositor library aura-shell is written against.
+
+	  Note: library dependencies are selects, not depends-on: a
+	  "depends on" here creates Kconfig recursive-dependency loops
+	  through mesa3d (libdrm <-> kodi <-> libEGL) and breaks every
+	  `*defconfig` load.
