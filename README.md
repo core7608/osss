@@ -1,0 +1,270 @@
+# Aura OS
+
+> **Aura OS** is a desktop operating system built from the ground up: the Linux kernel,
+> a custom init system, and a windowing environment written from scratch — with a
+> macOS-inspired user experience and a Windows-first application compatibility layer.
+> It is an operating system, not an emulator, not a theme, not a distribution of
+> someone else's desktop.
+
+Version **1.0 "Horizon"** · Status: **pre-alpha (foundation phase)** · License: **GPL-3.0-or-later** (see [LICENSE](LICENSE) and [docs/LEGAL.md](docs/LEGAL.md))
+
+---
+
+## ⚠️ Design inspiration & trademark notice (please read)
+
+Aura OS's interface is a design **inspired by** the general look and feel of modern
+macOS (including the macOS Tahoe release). It is **not** a copy of Apple's code,
+assets, or brand:
+
+- **No Apple source code** is used anywhere in this project. The compositor is written
+  from scratch in Rust on top of [smithay](https://github.com/Smithay/smithay), a
+  permissively licensed (MIT) Wayland compositor library.
+- **No Apple artwork or icons** are included or traced. All icons are drawn from open
+  icon sets (e.g. Lucide/Phosphor, ISC/MIT licensed) or designed for Aura OS.
+- **No Apple fonts** are shipped. The UI uses [Inter](https://rsms.me/inter/)
+  (SIL OFL 1.1) — an open-source typeface with a similar spirit to SF Pro — plus
+  IBM Plex Mono for monospace contexts. The real SF Pro is never bundled.
+- **No Apple trademarks** are used for our features. Where macOS has *Finder*,
+  *Spotlight*, *Mission Control*, *Time Machine* or *Gatekeeper*, Aura OS ships
+  *Files*, *Aura Search*, *Overview*, *Aura Vault* and *App Guard* — our own names,
+  our own code, our own visual language.
+- Colors, spacing and design tokens are **recreated from reference screenshots** as
+  original work (see `compositor/theming/`), not extracted from Apple assets.
+
+Apple and macOS are trademarks of Apple Inc. Aura OS is not affiliated with, endorsed
+by, or connected to Apple Inc. in any way.
+
+---
+
+## What this project is
+
+Aura OS is built on three non-negotiable foundations:
+
+| Layer | Implementation |
+|---|---|
+| **Kernel** | [Linux](https://kernel.org) — latest LTS series (**6.18.x**), built with a custom desktop-tuned `.config` and a custom `LOCALVERSION`, so the system identifies itself as Aura OS. We do not reinvent a kernel. |
+| **Userspace base** | [Buildroot](https://buildroot.org) (**2025.02.x LTS**) assembles a custom, minimal distribution — *not* a fork of any existing desktop distro. Every package is chosen by us. |
+| **Init** | `aura-init` — a small, fast, custom init written in C (static musl), with no systemd, no GRUB text, no login manager. It owns the boot experience from the first frame. |
+| **Display server** | `aura-shell` — a Wayland compositor written from scratch in Rust on smithay. This is the technical heart of the project. |
+
+On top of those foundations sit the product layers: a macOS-inspired shell (menu bar,
+Dock, Overview, Aura Search, Stages), a hidden Windows compatibility layer built on
+Wine, a suite of first-party system apps, and a security/identity model that presents
+Aura OS as *Aura OS* — the same way Android and ChromeOS present their own identity
+while using the Linux kernel (see [docs/LEGAL.md](docs/LEGAL.md) for how we remain
+fully GPL-compliant while doing so).
+
+---
+
+## Feature set
+
+### The desktop (aura-shell compositor)
+- **Menu bar** — persistent top bar with the Apple-style left-side active-app menu,
+  system menus, status icons, and a live clock; frosted-glass blur background.
+- **Dock** — bottom dock with hover magnification and running-app indicators.
+- **Window system** — rounded corners, soft drop shadows, blur, traffic-light
+  window controls (red/yellow/green) on the left, minimize/zoom/fullscreen.
+- **Overview** — Mission-Control-style grid view of all open windows across spaces.
+- **Aura Search** — Spotlight-style universal search (`Cmd+Space`): files, settings,
+  installed Windows apps, and inline calculations.
+- **Stages** — Stage-Manager-style window grouping for organizing work by project.
+- **Widgets** — desktop widgets (weather, calendar, notes) via a layer-shell API.
+- **Theming engine** — design tokens drive every surface; automatic light/dark mode
+  by time of day, plus future user themes without breaking the system.
+- **Lock/login screen** — macOS-style multi-user login with profile pictures and
+  fast user switching; the compositor *is* the login screen (no display manager).
+
+### Windows compatibility layer (invisible by design)
+- **Wine 11.x stable**, built from source, installed to the hidden system path
+  `/usr/lib/aura/.compat/` — never shown in the file manager, never a visible
+  "dependency" of anything.
+- **`aura-exec` launcher shim** (Rust) — the single entry point for `.exe`, `.msi`
+  and `.bat` files, registered as the default handler at install time. It invokes
+  Wine silently (no Wine dialogs, no wineboot UI) and only the target app's window
+  appears — decorated by the compositor like any native window.
+- **Per-app sandboxes** — every Windows app runs in its own isolated Wine prefix
+  (namespaces + seccomp), so a crash in one app can't corrupt another.
+- **Compatibility Profiles** — per-app Wine version + configuration presets
+  ("Run with a compatibility profile"), for legacy software.
+- **DXVK / VKD3D** — DirectX 9–12 translated to Vulkan for graphics-heavy apps
+  and games.
+- **Files** app — a Finder-like file manager exposing only `Desktop`, `Documents`,
+  `Downloads` and `Applications` (a virtual folder aggregating installed `.exe`
+  shortcuts). Dotfiles and system paths are invisible.
+- **App Center** — a curated one-click catalog of popular open-source/freeware
+  Windows apps, installed through the shim.
+
+### A unified product identity
+- `/etc/os-release` rewritten with Aura OS identity; kernel built with
+  `LOCALVERSION=-auraos`; `uname`/`hostnamectl` wrapped to report Aura OS.
+- Custom systemd-boot splash (no default GRUB), custom Plymouth-less boot visuals,
+  and a designed recovery screen instead of raw kernel panic text.
+- No visible terminal, package manager, or Linux app listing anywhere in the UI.
+  Developer access (the **Dev Console**) is hidden behind a Developer Mode toggle.
+- **Activity** — a macOS-style process monitor using Aura OS terminology, never raw
+  Linux service names.
+- **Software Update** — wraps the real package manager invisibly; users only ever
+  see Aura OS's updater.
+- Unified **Settings** app with Aura OS terminology for network, Bluetooth,
+  printers, power, users, and more (the raw NetworkManager/CUPS UIs are never shown).
+- **About This Aura** panel shows only Aura branding; kernel/GPL details live on a
+  buried *Legal & Acknowledgements* settings page.
+- Crash reports use our own format and extension (`.aura-crash`).
+
+### Security, performance, and continuity
+- **Core Shield** — a System-Integrity-Protection equivalent: the system volume is
+  signed and read-only, immune to modification even from a compromised Windows app.
+- **App Guard** — a Gatekeeper equivalent: warns before first launch of any `.exe`
+  from an untrusted source (origin tracking via quarantine metadata).
+- **Firewall** — simple GUI on top of nftables; no raw iptables anywhere.
+- **Fast boot** — carefully built initramfs + parallel service startup; **target:
+  under 10 seconds** to the login screen.
+- **Smart memory** — zram-based swap tuned for mid-range hardware.
+- **Power profiles** — Performance / Balanced / Battery Saver modes for laptops.
+- **Aura Vault** — Time-Machine-style automatic visual backups (btrfs snapshots,
+  rsync fallback).
+- **Aura Connect** — Handoff-style continuity with a mobile companion app:
+  notifications and clipboard sync.
+- **`.aurapkg`** — a native Aura OS package format reserved for future native app
+  development (today, the Windows path via Wine is the only exposed app model).
+- Optional end-to-end-encrypted cloud sync for settings across devices.
+
+---
+
+## Architecture at a glance
+
+```
+┌────────────────────────────────────────────────────────────────┐
+│                     USER-FACING LAYER                          │
+│   aura-shell UI: menu bar · Dock · Overview · Search · Stages  │
+│   System apps: Files · Settings · Activity · App Center ...    │
+├────────────────────────────────────────────────────────────────┤
+│   aura-shell compositor   (Rust · smithay · Vulkan/GLES)       │
+│   ├─ window manager · server-side decorations · blur/shadows   │
+│   ├─ XWayland ── aura-exec shim ── Wine 11 (hidden, sandboxed) │
+│   └─ login screen · lock screen · fast user switching          │
+├────────────────────────────────────────────────────────────────┤
+│   system services: dbus · pipewire · NetworkManager · elogind  │
+│   aura-init (C) · aura-bootchart · Core Shield · App Guard     │
+├────────────────────────────────────────────────────────────────┤
+│   Linux kernel 6.18 LTS (LOCALVERSION=-auraos, custom .config) │
+│   systemd-boot (custom splash) → custom initramfs              │
+└────────────────────────────────────────────────────────────────┘
+```
+
+The full boot flow, protocol inventory, security model and every component's design
+are specified in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**. Build instructions
+live in **[docs/BUILD.md](docs/BUILD.md)**. Legal status and GPL compliance are
+documented in **[docs/LEGAL.md](docs/LEGAL.md)** and the root [NOTICE](NOTICE).
+
+---
+
+## Repository layout
+
+```
+aura-os/
+├── kernel-config/          # Linux kernel .config files (6.18 LTS, desktop-tuned)
+├── init/                   # aura-init: custom init system in C (no systemd)
+├── compositor/             # aura-shell: the Wayland compositor (Rust + smithay)
+│   ├── shell/              #   menu bar, Dock, Overview, search, widgets
+│   ├── window-manager/     #   layout, focus, spaces, Stage grouping
+│   └── theming/            #   design tokens, colors, type scale, icon policy
+├── compat-layer/           # aura-exec shim + Wine integration, sandboxing,
+│                           #   compatibility profiles, DXVK/VKD3D glue
+├── system-apps/            # Files, Settings, Activity, App Center, Software
+│                           #   Update — all in the same visual language
+├── build/                  # Buildroot external tree: assemble the full ISO
+├── docs/
+│   ├── ARCHITECTURE.md     # full technical design
+│   ├── BUILD.md            # how to build and test the ISO
+│   └── LEGAL.md            # kernel foundation, GPL compliance, trademark policy
+├── .github/workflows/      # CI: auto-build the ISO on every push
+├── LICENSE                 # GPL-3.0-or-later
+└── README.md
+```
+
+---
+
+## Build roadmap
+
+The project is built in small, verifiable stages — one logical step per commit
+wherever possible. Current status:
+
+| # | Stage | Deliverable | Status |
+|---|-------|-------------|--------|
+| 0 | **Foundation** | Repo, docs, legal framework | ✅ done |
+| 1 | **Base system** | Buildroot image boots to an empty black screen (proves the base) | ⏳ next |
+| 2 | **Init** | `aura-init` boots the machine directly into the compositor; macOS-style login screen replaces any login manager | ⏳ |
+| 3 | **Compositor** | Incrementally: background + menu bar → window management → Dock → blur/shadows/magnification | ⏳ |
+| 4 | **Compat layer** | Wine built from source; `aura-exec` launches a real `.exe` (first target: Notepad++) whose window integrates with the compositor | ⏳ |
+| 5 | **System apps** | Files and Settings in the same visual language | ⏳ |
+| 6 | **ISO** | `build/` wires everything into an installable ISO | ⏳ |
+| 7 | **CI & polish** | GitHub Actions builds the ISO on every push; hardening, docs, release | ⏳ |
+
+### Milestone definitions (what "done" means)
+
+- **Stage 1 done** = `make auraos_defconfig && make` in `build/` produces a
+  bootable image; it boots to a black screen in QEMU with no visible Linux
+  branding; boot chart under 10 s.
+- **Stage 2 done** = power-on to login screen with zero raw kernel text; login
+  lands on the compositor; `uname -a` reports Aura OS.
+- **Stage 3 done** = menu bar, Dock, window management with traffic lights,
+  rounded corners, blur and magnification all live; Overview + Aura Search
+  working with `Cmd+Space`.
+- **Stage 4 done** = Notepad++ installs via App Center and runs in a sandboxed
+  prefix; no Wine UI is ever visible; `.exe`/`.msi`/`.bat` associations work
+  from Files.
+- **Stage 6 done** = ISO installs to bare metal/UEFI VM with Core Shield,
+  App Guard, multi-user and Aura Vault enabled.
+- **Stage 7 done** = green CI on every push producing a release ISO artifact.
+
+---
+
+## Component versions (pinned)
+
+| Component | Version | Rationale |
+|---|---|---|
+| Linux kernel | **6.18.x LTS** | Latest long-term-supported series (supported to Dec 2028) |
+| Buildroot | **2025.02.x LTS** | Long-term-support line (supported to Mar 2028) |
+| Wine | **11.x stable** | Current stable line; WoW64 + NTSync; built from unmodified source |
+| smithay | latest release | MIT-licensed Wayland compositor framework (Rust) |
+| DXVK / VKD3D | latest release | DirectX 9–11 / 12 → Vulkan |
+| Inter / IBM Plex | latest release | Open UI fonts (SIL OFL 1.1) — never SF Pro |
+| Rust | stable | compositor, shim, system apps |
+| C (musl) | — | `aura-init`: small, static, auditable |
+
+---
+
+## Quick start (developer)
+
+Full instructions live in [docs/BUILD.md](docs/BUILD.md). The short version, once
+Stage 1 lands:
+
+```sh
+git clone https://github.com/<your-org>/aura-os.git && cd aura-os
+cd build && make auraos_defconfig && make          # ~30-60 min first run
+make run-qemu                                      # boots the ISO in QEMU
+```
+
+Requirements: a Linux x86_64 build host with ≥ 16 GB RAM and ≥ 60 GB disk.
+
+---
+
+## Contributing
+
+- **Conventional Commits** with clear English messages; one logical change per
+  commit; PRs squash-merged to `main`.
+- All contributions are licensed GPL-3.0-or-later under the
+  [Developer Certificate of Origin](https://developercertificate.org) (`Signed-off-by`).
+- Never commit Apple assets, Apple fonts, or proprietary binaries. If you based a
+  design on a reference screenshot, say so in the commit message.
+- Before touching the compat layer, read the sandboxing and legal sections of
+  [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/LEGAL.md](docs/LEGAL.md).
+
+## License & legal
+
+Project code: **GPL-3.0-or-later**. The Linux kernel remains **GPL-2.0-only**; Wine
+is **LGPL-2.1-or-later**; smithay is MIT; fonts are SIL OFL 1.1. Aura OS ships a
+Linux kernel foundation and remains fully compliant with the GPL — sources for every
+component and the complete compliance procedure are documented in
+[docs/LEGAL.md](docs/LEGAL.md). See also the root [NOTICE](NOTICE) file.
