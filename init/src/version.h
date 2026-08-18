@@ -2,6 +2,6 @@
 #ifndef AURA_VERSION_H
 #define AURA_VERSION_H
 
-#define AURA_INIT_VERSION "1.0.0"
+#define AURA_INIT_VERSION "2.0.0"
 
 #endif

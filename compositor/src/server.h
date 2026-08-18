@@ -1,4 +1,4 @@
-/* Aura OS — aura-shell: server state. GPL-3.0-or-later. */
+/* Aura OS -- aura-shell: server state. GPL-3.0-or-later. */
 #ifndef AURA_SERVER_H
 #define AURA_SERVER_H
 
@@ -29,6 +29,7 @@ struct aura_server {
     struct wlr_backend *backend;
     struct wlr_renderer *renderer;
     struct wlr_allocator *allocator;
+    struct wlr_compositor *compositor;
 
     struct wlr_scene *scene;
     struct wlr_scene_output_layout *scene_output_layout;
@@ -37,6 +38,9 @@ struct aura_server {
     struct wlr_xdg_shell *xdg_shell;
     struct wlr_xdg_decoration_manager_v1 *deco_manager;
     struct wlr_session_lock_manager_v1 *session_lock_manager;
+
+    /* XWayland */
+    struct wlr_xwayland *xwayland;
 
     struct wlr_seat *seat;
     struct wlr_cursor *cursor;
@@ -48,11 +52,11 @@ struct aura_server {
 
     /* interactive move/resize */
     struct aura_view *grabbed;
-    double grab_x, grab_y;      /* pointer position */
-    double grab_ox, grab_oy;    /* offset from window origin */
+    double grab_x, grab_y;
+    double grab_ox, grab_oy;
     int grab_w, grab_h;
 
-    struct wl_list windows;     /* struct aura_view.link */
+    struct wl_list windows;
 
     struct wl_listener new_output;
     struct wl_listener new_input;
@@ -62,24 +66,25 @@ struct aura_server {
     struct wl_listener cursor_motion_absolute;
     struct wl_listener cursor_button;
     struct wl_listener cursor_axis;
+    struct wl_listener xw_new_surface;
 };
 
 struct aura_view {
     struct wl_list link;
     struct aura_server *server;
-    struct wlr_xdg_toplevel *toplevel; /* NULL once destroyed */
+    struct wlr_xdg_toplevel *toplevel;
     struct wlr_scene_tree *tree;
     struct wlr_scene_buffer *shadow;
     struct wlr_scene_tree *deco_tree;
     struct wlr_scene_buffer *deco_buf;
-    AuraWindow *wmwin; /* wm state */
+    AuraWindow *wmwin;
 
     struct wl_listener map, unmap, destroy, commit;
     struct wl_listener request_move, request_resize;
     struct wl_listener set_title, set_app_id;
     struct wl_listener tl_destroy;
 
-    int deco_hover; /* 0 none, 1..3 traffic light index hovered */
+    int deco_hover;
 };
 
 bool server_init(struct aura_server *server, bool show_login);

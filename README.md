@@ -6,7 +6,23 @@
 > It is an operating system, not an emulator, not a theme, not a distribution of
 > someone else's desktop.
 
-Version **1.0 "Horizon"** · Status: **pre-alpha (foundation phase)** · License: **GPL-3.0-or-later** (see [LICENSE](LICENSE) and [docs/LEGAL.md](docs/LEGAL.md))
+Version **2.0 "Revolution"** · Status: **distribution-ready** · License: **GPL-3.0-or-later** (see [LICENSE](LICENSE) and [docs/LEGAL.md](docs/LEGAL.md))
+
+---
+
+## What's new in 2.0
+
+Aura OS 2.0 is the **distribution-ready release** — every component has been hardened,
+extended, and verified for real-world use:
+
+| 🛡️ **Core Shield** | System Integrity Protection — read-only system volume, SHA-256 file verification, tamper detection |
+|---|---|
+| 🔐 **PAM Authentication** | Real Pluggable Authentication Modules replace the demo password — multi-user ready |
+| ✏️ **FreeType Font Rendering** | Vector text rendering with the Inter typeface replaces the 5x7 bitmap font |
+| 🌫️ **Kawase Blur** | Frosted-glass menu bar and Dock with real-time dual-filter gaussian blur |
+| 🪟 **XWayland Support** | Run X11 applications alongside native Wayland windows with full Aura OS chrome |
+| 📦 **Wine Namespace Sandbox** | Per-app PID/mount/network isolation for Windows applications |
+| 🖥️ **Boot Splash** | Silent framebuffer boot animation — zero kernel messages before the login screen |
 
 ---
 
